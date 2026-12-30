@@ -1,0 +1,169 @@
+export type Period = 'day' | 'week' | 'month' | 'any';
+export type Tracker = {
+  id: string;
+  name: string;
+  description?: string;
+  icon: number;
+  period: Period;
+  target: number;
+  pinned: boolean;
+  paused: boolean;
+  reminder: string;
+  dismissed?: string;
+};
+export type Log = { id: string; tracker: string; day: string; at: number; memo: string };
+export type Memory = {
+  id: string;
+  day: string;
+  title: string;
+  body: string;
+  photos: string[];
+  createdAt?: number;
+  updatedAt?: number;
+  quote?: string;
+};
+export type Preferences = { thought: boolean; notes: boolean; recent: boolean; motion: boolean };
+export type Data = {
+  firstDay: string;
+  trackers: Tracker[];
+  logs: Log[];
+  notes: Memory[];
+  water: string[];
+  prefs: Preferences;
+};
+export interface Repository {
+  load(): Promise<Data>;
+  save(data: Data): Promise<void>;
+  writeNote(id: string, note: Memory | null, images?: Map<string, Blob>): Promise<void>;
+  photo(key: string): Promise<Blob | undefined>;
+}
+export const templates: [string, Period, number][] = [
+  ['Clean room', 'week', 1],
+  ['Vitamins', 'day', 1],
+  ['Walk', 'any', 1],
+  ['Gym', 'week', 3],
+  ['Personal goal', 'week', 1],
+  ['Water plants', 'week', 1],
+  ['Drink water', 'day', 8],
+  ['Reading', 'day', 1],
+  ['Stretch', 'week', 3],
+  ['Sleep', 'day', 1],
+  ['Mood', 'any', 1],
+  ['Save money', 'month', 1],
+];
+export const pad = (n: number) => String(n).padStart(2, '0');
+export const day = (d = new Date()) =>
+  [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join('-');
+export const date = (key: string) => new Date(key + 'T12:00:00');
+export function shift(key: string, n: number) {
+  const d = date(key);
+  d.setDate(d.getDate() + n);
+  return day(d);
+}
+export function start(key: string, period: Period) {
+  if (period === 'day') return key;
+  if (period === 'month') return key.slice(0, 7) + '-01';
+  return shift(key, -((date(key).getDay() + 6) % 7));
+}
+export const uid = () =>
+  globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2);
+export function tracker(icon: number): Tracker {
+  const [name, period, target] = templates[icon];
+  return { id: uid(), icon, name, period, target, pinned: true, paused: false, reminder: '' };
+}
+export function initial(): Data {
+  return {
+    firstDay: day(),
+    trackers: [0, 1, 2, 3].map(tracker),
+    logs: [],
+    notes: [],
+    water: [],
+    prefs: { thought: true, notes: true, recent: true, motion: true },
+  };
+}
+export const count = (db: Data, id: string, from: string, to: string) =>
+  db.logs.filter((l) => l.tracker === id && l.day >= from && l.day <= to).length;
+export function status(db: Data, t: Tracker, today = day()) {
+  const n = count(db, t.id, start(today, t.period), today);
+  return { n, done: t.period !== 'any' && n >= t.target };
+}
+export function createLog(db: Data, t: Tracker, when = new Date(), memo = '') {
+  const key = day(when);
+  if (t.paused || !Number.isFinite(+when) || key > day()) return;
+  if (t.period === 'day' && t.target === 1 && count(db, t.id, key, key)) return;
+  const entry = { id: uid(), tracker: t.id, day: key, at: +when, memo };
+  db.logs.unshift(entry);
+  db.logs.sort((a, b) => b.at - a.at);
+  return entry;
+}
+export function weeks(db: Data, id: string, today = day()) {
+  return Array.from({ length: 4 }, (_, i) => {
+    const from = shift(start(today, 'week'), 7 * (i - 3));
+    return { from, n: count(db, id, from, shift(from, 6)) };
+  });
+}
+export function monthStart(key: string, offset = 0) {
+  const d = date(key);
+  d.setDate(1);
+  d.setMonth(d.getMonth() + offset);
+  return day(d);
+}
+export function calendar(db: Data, id: string, key: string) {
+  const first = monthStart(key),
+    end = monthStart(first, 1);
+  const counts = new Map<string, number>();
+  let total = 0;
+  for (const log of db.logs) {
+    if (log.tracker !== id || log.day < first || log.day >= end) continue;
+    counts.set(log.day, (counts.get(log.day) || 0) + 1);
+    total++;
+  }
+  const days = [];
+  for (let cursor = first; cursor < end; cursor = shift(cursor, 1)) {
+    days.push({ key: cursor, count: counts.get(cursor) || 0 });
+  }
+  return { days, total, active: counts.size, offset: (date(first).getDay() + 6) % 7 };
+}
+
+export const thoughts = [
+  'One day, this will feel easier. You might not even notice when.',
+  'Remember when you had to look up every step?',
+  'You can come back to something you love without making up for the time away.',
+  'What would you still want to learn if nobody saw the result?',
+  'One day, the part you keep getting stuck on will be the part you barely think about.',
+  'Some of what feels like getting slower is noticing details you used to miss.',
+  'You’re allowed to keep the part you love and change the plan.',
+  'It’s worth remembering what you hoped this would make room for.',
+  'You might have forgotten where you left off. You probably remember more than you think.',
+  'A note about what to try next can make tomorrow’s start a little easier.',
+  'Think of one thing you do without thinking now. There was a first time for that, too.',
+  'It’s hard to hear how much you’ve changed when you’re listening to yourself every day.',
+  'When did you last try something just because you were curious?',
+  'A few months from now, you may be glad someone made a start. That someone gets to be you.',
+];
+
+export const time = (at: number) =>
+  new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+export const fmt = (key: string, long = false) =>
+  date(key).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    ...(long ? { year: 'numeric' } : {}),
+  });
+export function schedule(t: Tracker) {
+  if (t.period === 'any') return 'Whenever';
+  return t.target === 1
+    ? { day: 'Daily', week: 'Once a week', month: 'Once a month' }[t.period]
+    : t.target + ' times a ' + t.period;
+}
+export function summary(db: Data, t: Tracker, today: string) {
+  const { n, done } = status(db, t, today);
+  if (t.paused) return 'Paused';
+  if (t.period === 'any') return n + ' this week';
+  const unit = t.period === 'day' ? 'today' : 'this ' + t.period;
+  if (done && t.target === 1) {
+    const last = db.logs.find((l) => l.tracker === t.id)!;
+    return t.period === 'day' ? (t.icon === 1 ? 'Taken ' : 'Done ') + time(last.at) : 'Done ' + unit;
+  }
+  return !n && t.target === 1 ? schedule(t) : n + ' of ' + t.target + ' ' + unit;
+}

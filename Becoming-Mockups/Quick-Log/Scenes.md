@@ -1,0 +1,10 @@
+# Tracker scenes
+
+Created with the built-in image generation tool. The original sheet is saved as `assets/scenes.png`.
+
+A production illustration asset atlas with FOUR separate ultra-high quality, tangible miniature 3D render scenes for a sleek personal dashboard. Landscape 3:2 canvas divided into an invisible precise 2 by 2 grid of four equally sized landscape cells, clean seamless pure white background. Each miniature is centered in its own cell, full object entirely visible, lots of white breathing space at edges, soft ambient contact shadows. No text, no typography, no markings, no buttons, no UI, no border. Warm editorial design, crafted detail like tiny handmade architectural maquettes in a premium Japanese product catalogue, subtle soft-touch textures, matte, morning light from top left, orthographic 3/4 slightly elevated camera in all four, vibrant tasteful tangerine accents and honey wood, real materials. 
+TOP LEFT cell: charming tiny cutaway isometric cozy clean bedroom in a small open corner room with pale butter walls, a lovely neatly made bed with puffy white duvet and orange throw, pale oak floorboards on a rounded base, bedside nightstand lamp, window with sunlight, framed art and green indoor plant.
+TOP RIGHT cell: still life on small oval pale wood tray with a little unlabeled amber vitamin bottle with cream cap and simple leaf emblem, clear tumbler of fresh water, orange slices, green sprig and two capsules. 
+BOTTOM LEFT cell: detailed tiny park landscape diorama on a rounded grass island, winding sand footpath, wooden park bench and a vintage path light, trees of different sizes with green crowns and a few tiny daisies.
+BOTTOM RIGHT cell: isometric tiny home gym corner diorama with squat black and orange workout bench, navy dumbbells, rolled orange towel, water bottle and small plant on a rounded warm wood floor platform. 
+All four miniatures are fully within their quadrant, equal visual scale. Ensure white gaps between. Beautiful, elegant and realistically lit.

@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    match /users/{uid}/photos/{photo}/chunks/{chunk} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && chunk.matches('[0-2][0-9]')
+        && request.resource.data.keys().hasOnly(['payload','type','total'])
+        && request.resource.data.payload is bytes && request.resource.data.payload.size() <= 524288
+        && request.resource.data.total is int && request.resource.data.total >= 1 && request.resource.data.total <= 30
+        && request.resource.data.type in ['image/jpeg','image/png','image/webp','image/gif','image/avif'];
+    }
+    match /users/{uid}/{kind}/{id} {
+      allow read: if owner(uid) && kind in ['trackers','logs','notes','settings'];
+      allow delete: if owner(uid) && kind in ['trackers','logs','notes'];
+      allow create, update: if owner(uid) && (
+        (kind == 'settings' && id == 'home' && request.resource.data.revision is int &&
+          request.resource.data.prefs is map && request.resource.data.order is list &&
+          request.resource.data.water is list && request.resource.data.firstDay is string)
+        || (kind == 'trackers' && request.resource.data.id == id &&
+          request.resource.data.name is string && request.resource.data.icon is int &&
+          request.resource.data.period in ['week','day','month','any'])
+        || (kind == 'logs' && request.resource.data.id == id &&
+          request.resource.data.tracker is string && request.resource.data.at is number &&
+          request.resource.data.day is string)
+        || (kind == 'notes' && request.resource.data.id == id &&
+          request.resource.data.day is string && request.resource.data.body is string &&
+          request.resource.data.photos is list && request.resource.data.photos.size() <= 8)
+      );
+    }
+  }
+}

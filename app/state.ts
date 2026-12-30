@@ -1,0 +1,23 @@
+import { createContext, useContext, type ReactNode } from 'react';
+import type { Data, Repository, Memory, Tracker } from '../lib/model';
+export type Session = { data: Data; repo: Repository; email?: string; uid?: string };
+export type State = {
+  db: Data;
+  today: string;
+  repo: Repository;
+  busy: boolean;
+  email?: string;
+  save: (data: Data) => Promise<boolean>;
+  note: (id: string, value: Memory | null, files?: Map<string, Blob>) => Promise<boolean>;
+  log: (t: Tracker, at?: Date, memo?: string) => Promise<boolean>;
+  modal: (title: string, body: ReactNode) => void;
+  close: () => void;
+  tell: (message: string, undo?: () => void) => void;
+  play: (icon: number) => void;
+};
+export const Context = createContext<State | null>(null);
+export function useBecoming() {
+  const value = useContext(Context);
+  if (!value) throw Error('Missing dashboard context');
+  return value;
+}

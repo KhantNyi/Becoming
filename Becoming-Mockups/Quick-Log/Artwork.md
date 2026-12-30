@@ -1,0 +1,9 @@
+# Becoming artwork
+
+The built-in image generation tool used 01-Mobile.png as its reference. The resulting transparent sheet is saved at assets/clay.png.
+
+Create an asset sheet of individual 3D icons using the playful clay-style icons of the reference as art direction. Output ONLY twelve isolated 3D clay objects in perfectly aligned 4 columns x 3 rows on genuine transparent background. Landscape 4:3 canvas. Each object centered in its own invisible square cell. All same scale with at least 14 percent of cell width transparent padding to every edge. Do not draw any tile background, buttons, words, letters, cards, or labels. Each object is freestanding. Rich cheerful colors, soft highlights from top left, subtle contact shadow, dimensional soft clay, consistent perspective as in the supplied reference. 
+Top row left to right: (1) blue round cleaning bucket full of white soap bubbles with a folded white towel over the rim, (2) amber vitamin bottle with white cap and white label with a tiny green leaf logo and two pale yellow tablets beside bottle, (3) mint green sneaker with thick cream sole and white laces facing left, (4) single bright orange dumbbell tilted diagonally. 
+Middle row left to right: (1) cute smiling terracotta pot with tiny feet, a brown tree trunk and cloudlike fluffy green leafy tree crown, like the reference mascot, (2) cute bright cobalt-blue watering can spout pointing left, (3) short clear glass with blue water, (4) purple book with a pink heart on the cover. 
+Bottom row left to right: (1) pink rolled yoga mat, (2) sleepy lilac crescent moon with closed eyes and a small golden star, (3) bright yellow smiley face with pink cheek dots, (4) tiny pink piggy bank with one gold coin. 
+Be meticulous about exact regular 4-column 3-row layout, no objects touching or overlapping. Clean cutouts for real UI production use.

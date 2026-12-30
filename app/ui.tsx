@@ -1,0 +1,70 @@
+import type { CSSProperties, ReactNode } from 'react';
+const paths = {
+  account: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
+  camera:
+    'M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+  Home: 'M3 10 12 3l9 7v9q0 2-2 2h-4v-7H9v7H5q-2 0-2-2z',
+  Goals: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 12h.01',
+  Notes: 'M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2M8 9h8m-8 5h5',
+  Progress: 'M4 20v-6m5 6V8m5 12V4m5 16V10',
+  custom: 'M3 6h4m4 0h10M3 18h10m4 0h4M7 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0m6 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0',
+  add: 'M12 5v14M5 12h14',
+  check: 'M4 12l5 5L20 6',
+  close: 'M5 5l14 14M5 19 19 5',
+  pencil: 'M4 15 16 3q2-2 5 4L9 19l-6 2 1-6ZM14 5l5 5M4 15l5 4',
+  drop: 'M12 2C9 7 5 10 5 15a7 7 0 0 0 14 0c0-5-4-8-7-13Z',
+  save: 'M6 3h12q1 0 1 1v17l-7-5-7 5V4q0-1 1-1Z',
+  up: 'M5 15l7-7 7 7',
+  down: 'M5 9l7 7 7-7',
+  arrow: 'M9 5l7 7-7 7',
+  back: 'M15 5l-7 7 7 7',
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  pause: 'M8 5v14M16 5v14',
+  trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+};
+
+export function Icon({ name, size = 21 }: { name: keyof typeof paths; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden
+      stroke="currentColor"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth={name === 'Progress' ? 3.3 : 2.2}
+      fill="none"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+export function Art({ icon: i }: { icon: number }) {
+  return (
+    <span
+      className={'clay icon-' + i}
+      aria-hidden
+      style={{ '--x': ((i % 4) * 100) / 3 + '%', '--y': Math.floor(i / 4) * 50 + '%' } as CSSProperties}
+    />
+  );
+}
+export function Scene({ icon: i }: { icon: number }) {
+  return i > 3 ? (
+    <Art icon={i} />
+  ) : (
+    <span
+      className="miniature"
+      aria-hidden
+      style={{ backgroundPosition: (i % 2) * 100 + '% ' + Math.floor(i / 2) * 100 + '%' }}
+    />
+  );
+}
+export function Heading({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="head">
+      <h2>{title}</h2>
+      <div className="row">{children}</div>
+    </div>
+  );
+}

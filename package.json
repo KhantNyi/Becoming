@@ -1,0 +1,29 @@
+{
+  "name": "becoming",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev --webpack -H 127.0.0.1 -p 4173",
+    "build": "next build --webpack",
+    "start": "next start -H 127.0.0.1 -p 4173",
+    "typecheck": "tsc --noEmit",
+    "emulators": "npx --yes firebase-tools@16.0.1 emulators:start --project demo-becoming --only auth,firestore",
+    "test:firebase": "node tests/firebase.cjs",
+    "test": "node --test tests/model.test.cjs",
+    "test:browser": "node tests/browser.cjs http://127.0.0.1:4173 && node tests/memories.cjs"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
+}
