@@ -64,3 +64,39 @@ test('backdating keeps the most recent activity first, paused and future entries
     ['2024-02-11', '2024-02-07', '2024-02-04'],
   );
 });
+test('one shared plant counts individual logs, old watering and backfills, never skipped days', () => {
+  const { plantGrowth, goalGrowth } = require('../lib/model.ts');
+  const db = initial(),
+    [room, vitamins, walk] = db.trackers;
+  db.water = ['2021-04-07'];
+  createLog(db, room, noon('2024-01-02'));
+  createLog(db, walk, noon('2024-01-02'));
+  createLog(db, walk, noon('2024-01-02'));
+  createLog(db, vitamins, noon('2020-02-02'));
+  createLog(db, vitamins, noon('2020-02-02'));
+  assert.equal(plantGrowth(db).total, 5);
+  assert.equal(plantGrowth(db).stage, 2);
+  assert.equal(goalGrowth(db, walk).total, 2);
+  db.logs.pop();
+  assert.equal(plantGrowth(db).total, 4);
+  assert.equal(plantGrowth(db).stage, 1);
+  assert.deepEqual(db.water, ['2021-04-07']);
+});
+test('per-goal milestones are independent of the calendar and support larger targets', () => {
+  const { goalGrowth, thresholds, plantGrowth, templates, illustrations } = require('../lib/model.ts');
+  const db = initial(),
+    [room, , , gym] = db.trackers;
+  assert.equal(templates.length, illustrations.length);
+  assert.deepEqual(thresholds(room), [0, 3, 8, 12]);
+  assert.deepEqual(thresholds(gym), [0, 9, 24, 36]);
+  for (let i = 1; i <= 120; i++) {
+    createLog(db, room, noon('2022-02-10'));
+    assert.equal(goalGrowth(db, room).stage, i >= 12 ? 3 : i >= 8 ? 2 : i >= 3 ? 1 : 0);
+  }
+  assert.equal(plantGrowth(db).stage, 5);
+  assert.equal(plantGrowth(db).total, 120);
+  assert.equal(goalGrowth(db, gym).stage, 0);
+  room.milestones = thresholds(room);
+  room.target = 60;
+  assert.equal(goalGrowth(db, room).stage, 3);
+});

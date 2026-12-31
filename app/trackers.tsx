@@ -3,6 +3,8 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import {
   templates,
+  thresholds,
+  goalGrowth,
   tracker,
   summary,
   schedule,
@@ -18,14 +20,15 @@ import {
   type Preferences,
 } from '../lib/model';
 import { useBecoming } from './state';
-import { Art, Scene, Heading, Icon } from './ui';
+import { Heading, Icon } from './ui';
+import { Illustration, IllustrationPicker, GoalPicture } from './illustrations';
 
 export function Add() {
   const { modal } = useBecoming();
   return (
-    <button className="primary" data-action="add" onClick={() => modal('Add a tracker', <Picker />)}>
+    <button className="primary" data-action="add" onClick={() => modal('Add a goal', <Picker />)}>
       <Icon name="add" />
-      Add tracker
+      Add goal
     </button>
   );
 }
@@ -35,14 +38,14 @@ function Picker() {
   function pick(icon: number) {
     const item = tracker(icon);
     if (icon === 4) item.name = '';
-    modal('Set up tracker', <Editor t={item} />);
+    modal('Set up goal', <Editor t={item} />);
   }
   return (
     <>
       <input
         type="search"
         id="find"
-        placeholder="Search trackers"
+        placeholder="Search goals"
         aria-label="Search trackers"
         value={query}
         onChange={(e) => search(e.target.value)}
@@ -54,7 +57,7 @@ function Picker() {
             i !== 4 &&
             name.toLowerCase().includes(query.trim().toLowerCase()) && (
               <button key={i} className="sample" data-id={i} onClick={() => pick(i)}>
-                <Art icon={i} />
+                <Illustration icon={i} stage={1} />
                 {name}
               </button>
             ),
@@ -71,6 +74,7 @@ export function Editor({ t }: { t: Tracker }) {
   const { db, save, close, tell, modal, busy } = useBecoming();
   const [period, setPeriod] = useState(t.period),
     [reminder, setReminder] = useState(!!t.reminder);
+  const [icon, choose] = useState(t.icon);
   const existing = db.trackers.some((item) => item.id === t.id);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -81,12 +85,16 @@ export function Editor({ t }: { t: Tracker }) {
       ...t,
       name,
       period,
-      icon: Number(f.get('icon')),
+      icon,
       target: period === 'any' ? 1 : Number(f.get('target')),
       description: String(f.get('description')).trim(),
       pinned: f.has('pin'),
       reminder: reminder ? String(f.get('clock')) : '',
     };
+    item.milestones =
+      existing && db.logs.some((l) => l.tracker === t.id)
+        ? (t.milestones ?? thresholds(t))
+        : thresholds(item);
     if (
       await save({
         ...db,
@@ -94,7 +102,7 @@ export function Editor({ t }: { t: Tracker }) {
       })
     ) {
       close();
-      tell('Tracker saved');
+      tell('Goal saved');
     }
   }
   return (
@@ -119,23 +127,7 @@ export function Editor({ t }: { t: Tracker }) {
           defaultValue={t.description}
         />
       </label>
-      <fieldset>
-        <legend>Illustration</legend>
-        <div className="icons">
-          {templates.map(([name], i) => (
-            <label key={i}>
-              <input
-                type="radio"
-                name="icon"
-                value={i}
-                aria-label={name}
-                defaultChecked={i === t.icon}
-              />
-              <Art icon={i} />
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <IllustrationPicker selected={icon} onChange={choose} />
       <label>
         How often?
         <select name="period" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
@@ -172,7 +164,7 @@ export function Editor({ t }: { t: Tracker }) {
         </label>
       )}
       <button className="primary full" disabled={busy}>
-        Save tracker
+        Save goal
       </button>
       {existing && (
         <button
@@ -204,7 +196,10 @@ function Remove({ t }: { t: Tracker }) {
   }
   return (
     <>
-      <p>Remove {t.name} and all its logs? Pausing keeps your history.</p>
+      <p>
+        Remove {t.name} and its logs? This also removes their drops from your plant. Pause to keep your
+        history.
+      </p>
       <button className="danger full" disabled={busy} onClick={remove}>
         Delete tracker
       </button>
@@ -249,7 +244,7 @@ export function Customize() {
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => move(drag, i)}
           >
-            <Art icon={t.icon} />
+            <Illustration icon={t.icon} stage={goalGrowth(db, t).stage} />
             <strong className="fill">{t.name}</strong>
             {(['up', 'down'] as const).map((dir) => (
               <button
@@ -304,28 +299,24 @@ export function Pause({ t }: { t: Tracker }) {
   );
 }
 export function Tile({ t }: { t: Tracker }) {
-  const { db, today, log } = useBecoming(),
-    router = useRouter();
-  const done = status(db, t, today).done;
-  const open = () => router.push('/tracker/' + t.id);
+  const { db, today, log, busy } = useBecoming();
+  const { done } = status(db, t, today);
+  const locked = done && t.period === 'day' && t.target === 1;
+  const growth = goalGrowth(db, t);
   return (
     <article className={'tile ' + (done ? 'complete' : '')}>
       <button
         className="tile-main"
-        data-action="detail"
-        onClick={open}
-        aria-label={'View ' + t.name + ' history'}
+        aria-label={(locked ? 'Completed ' : done ? 'Log again ' : 'Log ') + t.name}
+        disabled={locked || busy}
+        onClick={() => log(t)}
       >
-        {done ? <Art icon={t.icon} /> : <Scene icon={t.icon} />}
+        <GoalPicture t={t} stage={growth.stage} />
         <strong>{t.name}</strong>
         <small>{summary(db, t, today)}</small>
-      </button>
-      <button
-        className={'plus ' + (done ? 'done' : '')}
-        aria-label={(done ? 'View ' : 'Log ') + t.name}
-        onClick={() => (done ? open() : log(t))}
-      >
-        <Icon name={done ? 'check' : 'add'} />
+        <span aria-hidden className={'plus ' + (done ? 'done' : '')}>
+          <Icon name={done ? 'check' : 'add'} />
+        </span>
       </button>
     </article>
   );
@@ -344,7 +335,7 @@ export function History({ logs, compact = false }: { logs: Log[]; compact?: bool
         return (
           <div key={l.id} className="entry log-row">
             <button className="fill row" data-action="entry" onClick={edit}>
-              <Art icon={t.icon} />
+              <Illustration icon={t.icon} stage={goalGrowth(db, t).stage} />
               <span className="fill">
                 <strong>{t.name}</strong>
                 {l.memo && <small>{l.memo}</small>}
@@ -401,7 +392,7 @@ function Entry({ item, t }: { item: Log; t: Tracker }) {
       }}
     >
       <div className="entry-scene">
-        <Scene icon={t.icon} />
+        <Illustration icon={t.icon} stage={goalGrowth(db, t).stage} />
       </div>
       <p>
         {fmt(item.day, true)} · {time(item.at)}

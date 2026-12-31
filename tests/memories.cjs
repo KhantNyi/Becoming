@@ -41,16 +41,19 @@ const model = require('../lib/model.ts');
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       await p.screenshot({ path: 'work/' + name + '.png', fullPage: true });
     }
-    await click('.tile-main');
-    await p.waitForSelector('.feature');
+    await click('nav [data-page=Goals]');
+    await click('.goal-open');
+    await p.waitForSelector('.goal-feature');
     await snap('tracker-mobile', 390);
     await snap('tracker-wide', 1280);
     for (const width of [320, 390, 560, 720, 780, 1024]) {
       await p.setViewportSize({ width, height: 844 });
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       const overlap = await p.evaluate(() => {
-        const picture = document.querySelector('.feature .miniature').getBoundingClientRect();
-        const actions = document.querySelector('.feature [data-action=past]').getBoundingClientRect();
+        const picture = document.querySelector('.evolution .illustration').getBoundingClientRect();
+        const actions = document
+          .querySelector('.goal-feature [data-action=past]')
+          .getBoundingClientRect();
         return actions.top < picture.bottom && actions.right > picture.left;
       });
       assert.equal(overlap, false, 'illustration over actions at ' + width);
@@ -108,7 +111,8 @@ const model = require('../lib/model.ts');
     await click('#toast button');
     await p.waitForSelector('.photo-note img[src]');
     await p.goto(new URL('/', p.url()).href);
-    await click('.tile-main');
+    await click('nav [data-page=Goals]');
+    await click('.goal-open');
     await p.waitForSelector('.daylogs .entry');
     assert.equal(await p.locator('.daylogs .entry').first().getByText('Fresh sheets').count(), 1);
     await click('[data-page=Notes]');

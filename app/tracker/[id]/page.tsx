@@ -3,6 +3,9 @@ import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
   schedule,
+  goalGrowth,
+  illustrations,
+  logLabel,
   summary,
   status,
   calendar,
@@ -14,7 +17,8 @@ import {
 } from '../../../lib/model';
 import { useBecoming } from '../../state';
 import { Editor, Pause, Past, History } from '../../trackers';
-import { Scene, Icon, Heading } from '../../ui';
+import { GoalPicture } from '../../illustrations';
+import { Icon, Heading } from '../../ui';
 import { Graph } from '../../graph';
 
 export default function TrackerPage() {
@@ -43,6 +47,11 @@ function Detail({ t, start }: { t: Tracker; start: string }) {
     label = date(month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const done = status(db, t, today).done && t.period === 'day' && t.target === 1;
   const metric = summary(db, t, today);
+  const growth = goalGrowth(db, t);
+  const [view, preview] = useState<{ total: number; stage: number }>();
+  const stage = view?.total === growth.total ? view.stage : growth.stage;
+  const ahead = growth.steps[stage] - growth.total;
+  const picture = illustrations[t.icon][stage + 1];
   function move(n: number) {
     select('');
     setMonth(monthStart(month, n));
@@ -57,9 +66,9 @@ function Detail({ t, start }: { t: Tracker; start: string }) {
   return (
     <div className="tracker">
       <div className="head">
-        <button className="link" onClick={() => router.push('/')}>
+        <button className="link" onClick={() => router.push('/goals')}>
           <Icon name="back" size={18} />
-          Home
+          My goals
         </button>
         <div className="row">
           <Pause t={t} />
@@ -73,16 +82,43 @@ function Detail({ t, start }: { t: Tracker; start: string }) {
           </button>
         </div>
       </div>
-      <section className="feature">
+      <section className="goal-feature">
         <div className="intro">
-          <small>{schedule(t)}</small>
           <h1>{t.name}</h1>
+          <small>
+            {schedule(t)} · {logLabel(growth.total)}
+          </small>
           {t.description && <p>{t.description}</p>}
-          <div className="metric">
-            {metric === schedule(t)
-              ? '0 of ' + t.target + ' ' + (t.period === 'day' ? 'today' : 'this ' + t.period)
-              : metric}
+        </div>
+        <div className="evolution">
+          <GoalPicture key={t.icon + '-' + stage} t={t} stage={stage} />
+          <div className="steps" role="group" aria-label="Preview goal milestones">
+            {growth.steps.map((n, i) => (
+              <button
+                key={n}
+                type="button"
+                aria-pressed={i === stage}
+                aria-current={i === growth.stage ? 'step' : undefined}
+                className={i <= growth.stage ? 'earned' : ''}
+                onClick={() => preview({ stage: i, total: growth.total })}
+              >
+                {n ? logLabel(n) : 'Start'}
+              </button>
+            ))}
           </div>
+          <p aria-live="polite">
+            {picture} ·{' '}
+            {ahead > 0
+              ? logLabel(ahead) + ' to go'
+              : stage < growth.stage
+                ? 'Earlier stage'
+                : growth.next
+                  ? logLabel(growth.remaining) + ' to next stage'
+                  : 'Fully grown'}
+          </p>
+        </div>
+        <div className="goal-controls">
+          {metric !== schedule(t) && <strong>{metric}</strong>}
           {!t.paused && (
             <div className="row">
               {!done && (
@@ -93,7 +129,7 @@ function Detail({ t, start }: { t: Tracker; start: string }) {
                   }}
                 >
                   <Icon name="add" size={18} />
-                  Log now
+                  {status(db, t, today).done ? 'Log again' : 'Log now'}
                 </button>
               )}
               <button data-action="past" className="secondary" onClick={past}>
@@ -103,7 +139,6 @@ function Detail({ t, start }: { t: Tracker; start: string }) {
             </div>
           )}
         </div>
-        <Scene icon={t.icon} />
       </section>
       <div className="analytics">
         <section className="panel calendar">

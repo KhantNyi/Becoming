@@ -6,6 +6,8 @@ export type State = {
   today: string;
   repo: Repository;
   busy: boolean;
+  watered?: string;
+  activeGoal?: string;
   email?: string;
   save: (data: Data) => Promise<boolean>;
   note: (id: string, value: Memory | null, files?: Map<string, Blob>) => Promise<boolean>;

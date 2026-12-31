@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { day, thoughts, count, status, date } from '../lib/model';
+import { thoughts, count, status, date } from '../lib/model';
 import { useBecoming } from './state';
 import { Add, Customize, History, Tile } from './trackers';
 import { NoteEditor, NoteCard, useNote } from './notes/memory';
-import { Icon, Heading, Art } from './ui';
+import { Icon, Heading } from './ui';
 
-import { TreeButton } from './tree';
+import { PlantButton } from './tree';
 function Hero() {
   const { db, today, modal } = useBecoming(),
     write = useNote();
@@ -19,17 +19,7 @@ function Hero() {
         <span>Today’s thought</span>
         <h1>{quote}</h1>
       </div>
-      <div
-        className="garden"
-        style={
-          { '--growth': Math.min(1, 0.8 + Math.sqrt(db.water.length) * 0.045) } as React.CSSProperties
-        }
-      >
-        <Art icon={4} />
-        <Art icon={5} />
-        <b className="rain" />
-      </div>
-      <TreeButton hero />
+      <PlantButton hero />
       <button
         className={'bookmark ' + (existing ? 'filled' : '')}
         aria-label={existing ? 'Read saved thought' : 'Save thought to Notes'}
@@ -99,6 +89,7 @@ export default function Home() {
         {date(today).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
       </div>
       {db.prefs.thought && <Hero />}
+      {!db.prefs.thought && <PlantButton />}
       <Reminders />
       <Heading title="Quick log">
         <button className="link" onClick={() => modal('Edit Home', <Customize />)}>

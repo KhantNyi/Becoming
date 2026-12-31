@@ -4,6 +4,8 @@ export type Tracker = {
   name: string;
   description?: string;
   icon: number;
+  // Keep earned stages stable when someone edits their schedule.
+  milestones?: number[];
   period: Period;
   target: number;
   pinned: boolean;
@@ -50,6 +52,10 @@ export const templates: [string, Period, number][] = [
   ['Sleep', 'day', 1],
   ['Mood', 'any', 1],
   ['Save money', 'month', 1],
+  ['Cooking', 'week', 2],
+  ['Meditation', 'day', 1],
+  ['Learning', 'week', 3],
+  ['Travel', 'any', 1],
 ];
 export const pad = (n: number) => String(n).padStart(2, '0');
 export const day = (d = new Date()) =>
@@ -167,3 +173,68 @@ export function summary(db: Data, t: Tracker, today: string) {
   }
   return !n && t.target === 1 ? schedule(t) : n + ' of ' + t.target + ' ' + unit;
 }
+
+// Icon IDs persist in local and Firebase profiles. Keep the original template order.
+export const illustrations: [string, string, string, string, string][] = [
+  ['Bedroom', 'Fresh sheets', 'Desk and chair', 'Desk setup', 'Sunlit workspace'],
+  ['Vitamins', 'Vitamins', 'Orange slices', 'Morning tray', 'Citrus breakfast'],
+  ['Trail', 'Footpath', 'Shady tree', 'Lakeside bench', 'Mountain bridge'],
+  ['Strength', 'First flex', 'Building strength', 'Stronger arms', 'Power flex'],
+  ['Crystal', 'Crystal point', 'Quartz trio', 'Crystal cluster', 'Polished gem'],
+  ['Houseplant', 'Seedling', 'New leaves', 'Split leaves', 'Full Monstera'],
+  ['Aquarium', 'Water glass', 'Goldfish bowl', 'Planted tank', 'Aquarium'],
+  ['Books', 'First book', 'Open pages', 'Book stack', 'Book collection'],
+  ['Yoga', 'Rolled mat', 'Open mat', 'Yoga blocks', 'Stretching set'],
+  ['Moon', 'Crescent', 'Starlight', 'Half moon', 'Full moon'],
+  ['Heart', 'Little heart', 'Pink heart', 'Crystal heart', 'Ruby heart'],
+  ['Savings', 'First coin', 'Coin stack', 'Treasure chest', 'Emerald treasure'],
+  ['Cooking', 'Fresh ingredients', 'Pasta prep', 'On the stove', 'Pasta al basilico'],
+  ['Zen stones', 'River stone', 'Balanced stones', 'Lotus bud', 'Lotus pool'],
+  ['Sketchbook', 'Notebook', 'Sketch', 'Watercolor', 'Finished painting'],
+  ['Island', 'Sandbar', 'Palm tree', 'Hammock', 'Island retreat'],
+];
+export function thresholds(t: Pick<Tracker, 'period' | 'target'>) {
+  const n = t.target;
+  switch (t.period) {
+    case 'month':
+      return [0, 1, Math.max(3, 2 * n), Math.max(6, 4 * n)];
+    case 'week':
+      return [0, 3 * n, 8 * n, 12 * n];
+    case 'day':
+      return [0, 3 * n, 7 * n, 21 * n];
+    case 'any':
+      return [0, 3, 8, 20];
+  }
+}
+export function growth(total: number, steps: number[]) {
+  const stage = steps.reduce((index, value, i) => (total >= value ? i : index), 0);
+  const next = steps[stage + 1];
+  return {
+    stage,
+    total,
+    steps,
+    next,
+    remaining: next ? next - total : 0,
+    fraction: next ? (total - steps[stage]) / (next - steps[stage]) : 1,
+  };
+}
+export function goalGrowth(db: Data, t: Tracker) {
+  return growth(
+    db.logs.reduce((n, l) => n + Number(l.tracker === t.id), 0),
+    t.milestones ?? thresholds(t),
+  );
+}
+export const plantSteps = [0, 1, 5, 15, 40, 100];
+export const plantNames = [
+  'Seedling',
+  'Fresh leaves',
+  'First split leaf',
+  'Young Monstera',
+  'New growth',
+  'Flourishing',
+];
+export function plantGrowth(db: Data) {
+  // The old daily watering ledger stays intact. Each saved log adds exactly one drop.
+  return growth(db.logs.length + db.water.length, plantSteps);
+}
+export const logLabel = (n: number) => n + (n === 1 ? ' log' : ' logs');

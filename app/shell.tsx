@@ -5,15 +5,26 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { configured, demo, firebase } from '../lib/firebase';
 import { cloud } from '../lib/cloud';
 import { local } from '../lib/local';
-import { day, createLog, type Data, type Tracker, type Memory } from '../lib/model';
+import {
+  day,
+  createLog,
+  goalGrowth,
+  plantGrowth,
+  plantNames,
+  illustrations,
+  type Data,
+  type Tracker,
+  type Memory,
+} from '../lib/model';
 import { Context, type Session } from './state';
 import { Account, Setup, logout } from './account';
 import { Art, Icon } from './ui';
 import { Customize } from './trackers';
-import { cleanRoom } from '../room';
+import { Watering } from './tree';
 
 const pages = { Home: '/', Goals: '/goals', Notes: '/notes', Progress: '/progress' } as const;
 type Page = keyof typeof pages;
+type Moment = { icon: number; logId?: string; tracker?: string };
 type Pending = { uid: string; email: string };
 
 export function BeApp({ children }: { children: ReactNode }) {
@@ -93,8 +104,13 @@ function Dashboard({ children, session }: { children: ReactNode; session: Sessio
   const [db, setDb] = useState(session.data),
     [today, setToday] = useState(day);
   const [popup, setPopup] = useState<{ title: string; body: ReactNode }>();
-  const [notice, setNotice] = useState<{ message: string; undo?: () => void }>();
-  const [scene, setScene] = useState<{ icon: number }>(),
+  const [notice, setNotice] = useState<{
+    message: string;
+    undo?: () => void;
+    drop?: string;
+    detail?: string;
+  }>();
+  const [scene, setScene] = useState<Moment>(),
     [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const locked = useRef(false),
@@ -158,13 +174,29 @@ function Dashboard({ children, session }: { children: ReactNode; session: Sessio
   };
   async function log(t: Tracker, at = new Date(), memo = '') {
     const next = { ...db, logs: [...db.logs] };
-    if (!createLog(next, t, at, memo)) return false;
+    const entry = createLog(next, t, at, memo);
+    if (!entry) return false;
     if (!(await save(next))) return false;
     close();
-    play(t.icon);
-    tell(t.name + ' logged', () => {
-      setScene(undefined);
-      save(db);
+    const goal = goalGrowth(next, t),
+      plant = plantGrowth(next);
+    if (db.prefs.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setScene({ icon: t.icon, tracker: t.id, logId: entry.id });
+    }
+    const detail =
+      plant.stage !== plantGrowth(db).stage
+        ? 'New growth · ' + plantNames[plant.stage]
+        : goal.stage !== goalGrowth(db, t).stage
+          ? 'Unlocked · ' + illustrations[t.icon][goal.stage + 1]
+          : 'Plant watered · +1 drop';
+    setNotice({
+      message: t.name + ' logged',
+      detail,
+      drop: entry.id,
+      undo: () => {
+        setScene(undefined);
+        save(db);
+      },
     });
     return true;
   }
@@ -174,7 +206,22 @@ function Dashboard({ children, session }: { children: ReactNode; session: Sessio
   const dismiss = useCallback(() => setScene(undefined), []);
   return (
     <Context.Provider
-      value={{ db, today, repo, email, save, log, busy, play, tell, modal, close, note }}
+      value={{
+        db,
+        today,
+        repo,
+        email,
+        save,
+        log,
+        busy,
+        play,
+        tell,
+        modal,
+        close,
+        note,
+        watered: scene?.logId,
+        activeGoal: scene?.tracker,
+      }}
     >
       <div className="shell">
         <header>
@@ -188,7 +235,11 @@ function Dashboard({ children, session }: { children: ReactNode; session: Sessio
                 key={p}
                 data-page={p}
                 onClick={() => go(p)}
-                aria-current={path === pages[p] ? 'page' : undefined}
+                aria-current={
+                  path === pages[p] || (p === 'Goals' && path.startsWith('/tracker/'))
+                    ? 'page'
+                    : undefined
+                }
               >
                 <Icon name={p} />
                 {p}
@@ -238,8 +289,18 @@ function Dashboard({ children, session }: { children: ReactNode; session: Sessio
         </Sheet>
       )}
       {notice && (
-        <div id="toast" role="status">
-          {notice.message}
+        <div id="toast" className={notice.drop ? 'log-toast' : ''} role="status">
+          {notice.drop ? (
+            <>
+              <Watering key={notice.drop} stage={plantGrowth(db).stage} active={!!scene?.logId} />
+              <span>
+                {notice.message}
+                <small>{notice.detail}</small>
+              </span>
+            </>
+          ) : (
+            notice.message
+          )}
           {notice.undo && (
             <button
               disabled={busy}
@@ -284,45 +345,20 @@ function Sheet({ title, close, children }: { title: string; close: () => void; c
     </dialog>
   );
 }
-function Celebration({ scene, dismiss }: { scene?: { icon: number }; dismiss: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
+function Celebration({ scene, dismiss }: { scene?: Moment; dismiss: () => void }) {
   useEffect(() => {
     if (!scene) return;
-    const stage = ref.current!,
-      room = scene.icon === 0,
-      duration = room ? 2450 : 1450;
-    if (room) cleanRoom(stage);
-    const anim = stage.animate(
-      [
-        { opacity: 0, transform: 'scale(.82)' },
-        { opacity: 1, transform: 'scale(1)', offset: 0.1 },
-        { opacity: 1, offset: 0.85 },
-        { opacity: 0, transform: 'translateY(-10px)' },
-      ],
-      { duration },
-    );
-    const timer = setTimeout(dismiss, duration - 10);
-    return () => {
-      clearTimeout(timer);
-      anim.cancel();
-      if (room) stage.replaceChildren();
-    };
+    const timer = setTimeout(dismiss, scene.logId ? 1800 : 1320);
+    return () => clearTimeout(timer);
   }, [scene, dismiss]);
   return (
-    <div
-      id="celebrate"
-      key={scene?.icon}
-      className={'scene-' + scene?.icon}
-      aria-hidden
-      hidden={!scene}
-      ref={ref}
-    >
-      {!!scene?.icon && (
+    <div id="celebrate" aria-hidden hidden={!scene || !!scene.logId}>
+      {scene && !scene.logId && (
         <>
           <Art icon={scene.icon} />
           {[0, 1, 2, 3].map((n) => (
             <i key={n} style={{ '--n': n } as CSSProperties}>
-              {['', '☀', '●', '✦', '✦', '💧', '💧', '✦', '✦', '✦', '♥', '●'][scene.icon]}
+              ✦
             </i>
           ))}
         </>

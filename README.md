@@ -14,12 +14,13 @@ Use the profile icon in the header to create an email and password account. **Co
 
 ## Using the dashboard
 
-- Tap the plus to log something. Tap a tracker name for an illustrated description, monthly activity calendar and last four weeks of activity. Select a day to view its logs or backfill an earlier date. Open an entry to edit its note. A completed tracker shows a checkmark.
+- Tap a Home tile to log a goal. Open **Goals** to see every illustration, including paused goals. Tap one to explore its milestones, calendar, weekly graph and history. Select a date to review or backfill a log. Tap an entry to edit its note.
 - **Notes** opens Memories. Save text, photos or both. A memory can have up to eight images of 15 MB each, subject to browser storage. Its date is the local day the note was created. It stays the same after edits. **On this day** shows earlier years with the same month and day.
 - Select **Edit** to reorder trackers, hide sections, or disable animations. Choose **Add tracker** for a preset or a custom goal.
 - Weeks begin on Monday. Daily goals with a target of one accept a single log per local calendar day. Open-ended goals show a weekly count. There is no streak or missed-day penalty.
 - In-app reminders appear on Home after the chosen local time. They work while the page is open. Bookmark a thought to save it in Notes.
-- The watering animation is available once per local day. Tree growth follows the total number of days watered, regardless of gaps.
+- Each saved goal log waters one shared Monstera. Tap it on Home or Progress for the breakdown and to preview its six stages at 0, 1, 5, 15, 40 and 100 drops. Earlier manual waterings still count. Undoing or deleting logs also removes their drops. Rest days and pauses have no penalty.
+- Each tracker has four illustrated milestones based on its schedule. For a weekly goal with a target of one, the stages are 0, 3, 8 and 12 logs. Changing the schedule after logging preserves the original thresholds. Tap any milestone to preview it without changing the log count. Custom trackers can use any of the sixteen illustrations.
 
 ## Firebase
 
@@ -45,5 +46,7 @@ node node_modules/next/dist/bin/next dev --webpack -H 127.0.0.1 -p 4180
 Run `npm run test:firebase` in a third terminal. It checks for the emulator notice before entering synthetic test credentials. It exercises local import, sign-in, account isolation, cross-device loading, stale write protection, photo deletion and undo. Auth and Firestore run on loopback ports 9099 and 8187 under `demo-becoming`. Close the emulator terminal sessions when finished. Keep the emulator flag unset for normal builds.
 
 ## Artwork
+
+The [goal and Monstera artwork](public/assets/growth) uses WebP sprite sheets. See [the illustration prompts](docs/Artwork.md).
 
 The built-in image generation tool created [the clay illustrations](public/assets/clay.png) and [the miniature scenes](public/assets/scenes.png). See [the clay prompt](Becoming-Mockups/Quick-Log/Artwork.md) and [the miniature prompt](Becoming-Mockups/Quick-Log/Scenes.md). Inter is bundled with its [license](public/assets/Inter-license.txt).

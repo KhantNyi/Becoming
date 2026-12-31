@@ -2,10 +2,10 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useBecoming } from '../state';
-import { Art, Heading } from '../ui';
+import { Heading } from '../ui';
 import { History, Add } from '../trackers';
 import { Graph } from '../graph';
-import { TreeButton } from '../tree';
+import { PlantButton } from '../tree';
 export default function Progress() {
   const { db } = useBecoming(),
     router = useRouter();
@@ -13,9 +13,13 @@ export default function Progress() {
   const t = db.trackers.find((a) => a.id === id) || db.trackers[0];
   if (!t)
     return (
-      <Heading title="Progress">
-        <Add />
-      </Heading>
+      <>
+        {' '}
+        <Heading title="Progress">
+          <Add />
+        </Heading>
+        <PlantButton />
+      </>
     );
   return (
     <>
@@ -38,18 +42,7 @@ export default function Progress() {
           <History logs={db.logs.filter((l) => l.tracker === t.id).slice(0, 4)} />
         </section>
       </div>
-      <section className="panel">
-        <div className="entry">
-          <Art icon={4} />
-          <div className="fill">
-            <strong>My tree</strong>
-            <small>
-              Watered on {db.water.length} {db.water.length === 1 ? 'day' : 'days'}
-            </small>
-          </div>
-          <TreeButton />
-        </div>
-      </section>
+      <PlantButton />
     </>
   );
 }

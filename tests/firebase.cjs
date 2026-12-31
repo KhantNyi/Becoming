@@ -70,13 +70,14 @@ async function run() {
     await p.getByText('Copy device data').click();
     await p.waitForSelector('.sync');
     await p.waitForFunction(() => document.querySelector('.photo-note img')?.naturalWidth > 0);
-    await p.click('.water');
-    await p.getByText('Watered', { exact: true }).waitFor();
+    await p.waitForSelector('.hero-plant[data-drops="1"]');
+    await p.click('button[aria-label="Log Gym"]');
+    await p.waitForSelector('.hero-plant[data-drops="2"]');
     await p.reload();
-    await p.getByText('Watered', { exact: true }).waitFor();
+    await p.waitForSelector('.hero-plant[data-drops="2"]');
     await p.click('#account');
     await p.getByText('Sign out').click();
-    await p.getByText('Water tree', { exact: true }).waitFor();
+    await p.waitForSelector('.hero-plant[data-drops="1"]');
     assert.equal(await p.locator('.photo-note').count(), 1);
     await login(p, second, true);
     await p.getByText('Start fresh').click();
@@ -86,9 +87,9 @@ async function run() {
     const other = await (await browser.newContext()).newPage();
     await other.goto(app);
     await login(other, account, false);
-    await other.getByText('Watered', { exact: true }).waitFor();
+    await other.waitForSelector('.hero-plant[data-drops="2"]');
     await other.waitForFunction(() => document.querySelector('.photo-note img')?.naturalWidth > 0);
-    assert.equal(await other.locator('.entry').count(), 1);
+    assert.equal(await other.locator('.entry').count(), 2);
     assert.equal(await other.locator('.photo-note strong').innerText(), 'A private memory');
     const stale = await other.context().newPage();
     await stale.goto(app);
@@ -102,7 +103,7 @@ async function run() {
     await stale.getByText(/Another session saved changes/).waitFor();
     await stale.reload();
     await stale.waitForSelector('.photo-note img[src]');
-    assert.equal(await stale.locator('.entry').count(), 1);
+    assert.equal(await stale.locator('.entry').count(), 2);
     console.log(
       'Passed signup, private import, persistence, sign-out, account isolation, second device and cloud photo undo',
     );

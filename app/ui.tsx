@@ -49,17 +49,6 @@ export function Art({ icon: i }: { icon: number }) {
     />
   );
 }
-export function Scene({ icon: i }: { icon: number }) {
-  return i > 3 ? (
-    <Art icon={i} />
-  ) : (
-    <span
-      className="miniature"
-      aria-hidden
-      style={{ backgroundPosition: (i % 2) * 100 + '% ' + Math.floor(i / 2) * 100 + '%' }}
-    />
-  );
-}
 export function Heading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="head">

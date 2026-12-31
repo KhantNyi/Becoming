@@ -1,6 +1,7 @@
-import { weeks, fmt, type Tracker } from '../lib/model';
+import { weeks, fmt, goalGrowth, type Tracker } from '../lib/model';
 import { useBecoming } from './state';
-import { Art } from './ui';
+import { Illustration } from './illustrations';
+
 export function Graph({ tracker, stat = false }: { tracker: Tracker; stat?: boolean }) {
   const { db, today } = useBecoming();
   const data = weeks(db, tracker.id, today),
@@ -10,7 +11,7 @@ export function Graph({ tracker, stat = false }: { tracker: Tracker; stat?: bool
     <section className="panel trend">
       {stat ? (
         <div className="row stat">
-          <Art icon={tracker.icon} />
+          <Illustration icon={tracker.icon} stage={goalGrowth(db, tracker).stage} />
           <div>
             <h2>
               {total} {total === 1 ? 'log' : 'logs'}
