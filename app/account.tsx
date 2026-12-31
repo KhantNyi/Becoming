@@ -90,7 +90,7 @@ export function Account({ exitGuest }: { exitGuest: () => void }) {
   return (
     <div className="account">
       <p>
-        {email ? 'Signed in as ' + email : 'Guest logs, photos and notes disappear on exit or refresh.'}
+        {email ? 'Signed in as ' + email : 'Guest logs, photos, visions and notes disappear on exit or refresh.'}
       </p>
       <button className="secondary full" onClick={() => modal('Make it yours', <PersonalSettings />)}>
         Personalize my dashboard

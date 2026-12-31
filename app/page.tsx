@@ -6,6 +6,7 @@ import { Add, Customize, History, Tile } from './trackers';
 import { NoteEditor, NoteCard, useNote } from './notes/memory';
 import { Icon, Heading } from './ui';
 
+import { PinnedVision } from './vision/card';
 import { PlantButton } from './tree';
 function Hero() {
   const { db, today, modal } = useBecoming(),
@@ -23,7 +24,7 @@ function Hero() {
       <PlantButton hero />
       <button
         className={'bookmark ' + (existing ? 'filled' : '')}
-        aria-label={existing ? 'Read saved thought' : 'Save thought to Notes'}
+        aria-label={existing ? 'Read saved thought' : 'Save thought to Memories'}
         onClick={() =>
           existing
             ? modal('Edit note', <NoteEditor item={existing} />)
@@ -83,6 +84,7 @@ export default function Home() {
   const { db, modal, today, busy } = useBecoming(),
     write = useNote();
   const [draft, setDraft] = useState('');
+  const recent = db.notes.find((n) => !n.vision);
   const active = db.trackers.filter((t) => t.pinned && !t.paused);
   return (
     <>
@@ -92,6 +94,7 @@ export default function Home() {
       {db.prefs.thought && <Hero />}
       {!db.prefs.thought && <PlantButton />}
       {!db.prefs.thought && db.prefs.intention && <p className="intention">{db.prefs.intention}</p>}
+      <PinnedVision />
       <Reminders />
       <Heading title="Quick log">
         <button className="link" onClick={() => modal('Edit Home', <Customize />)}>
@@ -122,7 +125,7 @@ export default function Home() {
         )}
         {db.prefs.notes && (
           <section className="panel">
-            <Heading title="Notes">
+            <Heading title="Memories">
               <button
                 className="circle"
                 aria-label="New memory"
@@ -151,8 +154,8 @@ export default function Home() {
                 <Icon name="add" />
               </button>
             </form>
-            {db.notes.length ? (
-              <NoteCard item={db.notes[0]} />
+            {recent ? (
+              <NoteCard item={recent} />
             ) : (
               <p className="empty">Save a photo or a thought for later.</p>
             )}

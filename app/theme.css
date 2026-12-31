@@ -75,7 +75,8 @@ html[data-theme='night'] {
 [data-theme='night'] :is(.hero-plant, .illustration, .plant-art) {
   mix-blend-mode: normal;
 }
-[data-theme='night'] :is(.frame:not(.athlete, .runner), .plant-art[data-species='Monstera'], .clay) {
+[data-theme='night']
+  :is(.frame:not(.athlete, .runner, .routine), .plant-art[data-species='Monstera'], .clay) {
   filter: url(#paper);
 }
 [data-theme='night'] .bloom {

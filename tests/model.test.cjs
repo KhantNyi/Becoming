@@ -265,3 +265,53 @@ test('weekly insight counts shared dates only once per day', () => {
   const review = weeklyReview(db, '2025-02-05');
   assert.match(review.insight, /On 2 of those days, you also logged Gym/);
 });
+
+test('new tracker presets have four stages and stable IDs and water the shared plant', () => {
+  const { illustrations, goalGrowth, plantGrowth, templates } = require('../lib/model.ts');
+  const db = initial();
+  assert.equal(templates[16][0], 'Run');
+  const names = ['Dieting', 'Skincare', 'Language learning', 'Self-improvement'];
+  let drops = 0;
+  for (const [i, name] of names.entries()) {
+    const goal = tracker(17 + i);
+    db.trackers.push(goal);
+    assert.equal(goal.name, name);
+    const labels = illustrations[goal.icon].slice(1);
+    assert.equal(new Set(labels).size, 4);
+    const steps = goalGrowth(db, goal).steps;
+    for (let j = 0; j <= steps[3]; j++) {
+      if (j) {
+        createLog(db, goal, noon(shift('2024-05-01', j)));
+        drops++;
+      }
+      if (steps.includes(j)) assert.equal(goalGrowth(db, goal).stage, steps.indexOf(j));
+    }
+  }
+  assert.equal(plantGrowth(db).total, drops);
+  assert.equal(illustrations[20][0], 'Laptop');
+});
+
+test('vision cards keep their photos, order and privacy until achieved', () => {
+  const { board, gardenMemories, weeklyReview, achieve } = require('../lib/model.ts');
+  const db = initial();
+  const a = {
+    id: 'a',
+    day: '2025-01-02',
+    title: 'Kyoto',
+    vision: { size: 'wide' },
+    photos: ['street'],
+  };
+  const b = { ...a, id: 'b' };
+  db.notes = [a, b];
+  db.prefs.visionOrder = ['b', 'deleted', 'a'];
+  assert.deepEqual(board(db), [b, a]);
+  assert.equal(weeklyReview(db, '2025-01-03').notes.length, 0);
+  assert.equal(gardenMemories(db, 0, '2025-01-03').notes.length, 0);
+  const saved = achieve(a, 0, noon('2025-01-03'));
+  db.notes = [saved, b];
+  assert.deepEqual(board(db), [b]);
+  assert.equal(saved.day, '2025-01-03');
+  assert.deepEqual(saved.photos, ['street']);
+  assert.deepEqual(gardenMemories(db, 0, '2025-01-03').notes, [saved]);
+  assert.deepEqual(weeklyReview(db, '2025-01-03').notes, [saved]);
+});

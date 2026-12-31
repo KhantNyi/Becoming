@@ -1,24 +1,8 @@
-.view-switch,
 .shelf-pages {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-}
-.view-switch {
-  border-radius: 30px;
-  padding: 4px;
-  background: var(--surface, #fff);
-  border: 1px solid var(--line);
-}
-.view-switch button {
-  min-height: 36px;
-  padding: 6px 16px;
-  border-radius: 28px;
-  font-size: 15px;
-}
-.view-switch [aria-pressed='true'] {
-  background: var(--control, #f5f3ee);
 }
 .shelf-pages {
   gap: 16px;
@@ -277,21 +261,6 @@
   }
 }
 @media (max-width: 760px) {
-  .head:has(.view-switch) {
-    flex-wrap: wrap;
-  }
-  .head:has(.view-switch) > .row {
-    gap: 8px;
-  }
-  .view-switch {
-    padding: 3px;
-    font-size: 14px;
-  }
-  .view-switch button {
-    font-size: 14px;
-    padding: 5px 10px;
-    min-height: 32px;
-  }
   .specimen {
     width: 50%;
     max-width: 224px;
@@ -363,28 +332,6 @@
   }
 }
 @media (max-width: 520px) {
-  .head:has(.view-switch) {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 12px;
-  }
-  .head:has(.view-switch) h2 {
-    font-size: 27px;
-    font-weight: 660;
-  }
-  .head:has(.view-switch) > .row {
-    display: contents;
-  }
-  .head:has(.view-switch) .primary {
-    grid-area: 1 / 2;
-    border-radius: 25px;
-    padding-inline: 14px;
-    min-height: 40px;
-  }
-  .view-switch {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
   .guest-species {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -403,9 +350,6 @@
   }
   .plant-activity h3 {
     font-size: 14px;
-  }
-  .view-switch button {
-    padding-inline: 7px;
   }
 }
 @media (max-width: 760px) {

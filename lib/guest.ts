@@ -8,6 +8,8 @@ import {
   plantSteps,
   shift,
   type Data,
+  type VisionOptions,
+  uid,
   type Repository,
   type Species,
 } from './model';
@@ -61,6 +63,22 @@ export function guestSession() {
   for (const [i, t] of [walk, gym, room, room].entries()) {
     createLog(data, t, date(shift(day(), -[1, 3, 8, 15][i])));
   }
+  const samples: [string, string, VisionOptions['size'], string?][] = [
+    ['A month in Kyoto', 'kyoto', 'wide'],
+    ['My first 10K', 'coast', 'tall', run.id],
+    ['Time to make things I love.', '', 'small'],
+    ['My own studio', 'studio', 'tall'],
+    ['', 'lunch', 'small'],
+  ];
+  data.notes = samples.map(([title, photo, size, tracker = ''], i) => ({
+    id: uid(),
+    title,
+    day: day(),
+    body: '',
+    createdAt: Date.now() - i,
+    photos: photo ? [photo] : [],
+    vision: { size, tracker, tone: 'butter' },
+  }));
   // This repository exists only as long as the guest dashboard is mounted.
   const photos = new Map<string, Blob>();
   let current = data;
@@ -72,6 +90,10 @@ export function guestSession() {
       current = next;
     },
     async photo(key) {
+      if (samples.some(([, photo]) => photo && photo === key)) {
+        const response = await fetch('/assets/vision/' + key + '.webp');
+        return response.ok ? response.blob() : undefined;
+      }
       return photos.get(key);
     },
     async writeNote(id, note, files) {

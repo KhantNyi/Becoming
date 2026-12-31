@@ -8,10 +8,17 @@ import './guest.css';
 import './shelf.css';
 import './theme.css';
 import './personal.css';
+import './vision.css';
 export const metadata: Metadata = {
   title: 'Becoming',
   appleWebApp: { capable: true, title: 'Becoming', statusBarStyle: 'default' },
-  icons: { icon: '/assets/leaf.svg', apple: '/assets/app-180.png' },
+  icons: {
+    icon: [
+      { url: '/assets/app-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/assets/leaf.svg', sizes: 'any', type: 'image/svg+xml' },
+    ],
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+  },
 };
 export const viewport: Viewport = { themeColor: '#ffffff', viewportFit: 'cover' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {

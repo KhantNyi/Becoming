@@ -16,6 +16,7 @@ export default function Notes() {
   const query = search.trim().toLowerCase();
   const groups = new Map<string, Memory[]>();
   for (const n of db.notes) {
+    if (n.vision) continue;
     if (filter === 'photos' && !n.photos.length) continue;
     if (filter === 'today' && (n.day === today || n.day.slice(5) !== today.slice(5))) continue;
     if (![n.title, n.body, n.day, fmt(n.day, true)].join(' ').toLowerCase().includes(query)) continue;

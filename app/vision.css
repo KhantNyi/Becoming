@@ -1,0 +1,422 @@
+nav [data-page='Vision'] svg {
+  color: var(--hot);
+  fill: currentColor;
+  stroke-width: 1.6;
+}
+nav [data-page='Vision'][aria-current] svg {
+  color: #ff9765;
+}
+@media (min-width: 761px) and (max-width: 1170px) {
+  #custom span {
+    display: none;
+  }
+  nav button {
+    padding-inline: 11px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  header {
+    gap: 6px;
+    grid-template-columns: auto 1fr auto;
+  }
+  nav {
+    justify-self: center;
+    gap: 1px;
+  }
+  nav button {
+    padding-inline: 10px;
+    font-size: 14px;
+    gap: 4px;
+  }
+}
+@media (min-width: 761px) and (max-width: 928px) {
+  nav button {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 22px;
+  }
+  .header-tools {
+    gap: 4px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 5px;
+  }
+}
+@media (max-width: 760px) {
+  nav {
+    padding: 6px;
+    gap: 1px;
+  }
+  nav button {
+    padding: 6px 3px;
+    font-size: clamp(10px, 2.9vw, 12px);
+    letter-spacing: -0.3px;
+  }
+  nav [data-page='Memories'] {
+    flex: 1.2;
+  }
+  nav [data-page='Progress'] {
+    flex: 1.15;
+  }
+}
+.vision {
+  container-type: inline-size;
+}
+.vision .head {
+  margin: 23px 0 20px;
+}
+.vision .head h2,
+main:has(.goal-gallery) > .head h2 {
+  font-weight: 655;
+}
+.vision .head .primary,
+main:has(.goal-gallery) > .head .primary {
+  border-radius: 30px;
+}
+.vision .head .primary {
+  padding-inline: 18px;
+  min-height: 41px;
+}
+.vision-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: calc(4.4cqw - 10px);
+  gap: 12px;
+}
+.vision-card {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  grid-row: span 6;
+  overflow: hidden;
+  text-align: left;
+  background: var(--paper);
+  color: #2e2925;
+  padding: clamp(14px, 2.1cqw, 24px);
+  border-radius: 24px;
+  scroll-margin-block: 18px 100px;
+  transition: transform 0.2s;
+}
+.vision-card[data-size='wide'] {
+  grid-column: span 2;
+  grid-row: span 8;
+}
+.vision-card[data-size='tall'] {
+  grid-row: span 10;
+}
+.vision-card[aria-pressed='true'] {
+  outline: 3px solid var(--hot);
+  outline-offset: 2px;
+  transform: scale(0.97);
+}
+.vision-card:active {
+  transform: scale(0.98);
+}
+.vision-photo {
+  background: #494e47;
+  color: white;
+}
+.vision-photo img,
+.vision-photo:before,
+.vision-paper:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vision-photo img {
+  z-index: -2;
+  transition: transform 0.38s;
+}
+.vision-photo:has(.vision-caption, .vision-link):before {
+  background: linear-gradient(transparent 25%, rgb(15 10 3 / 0.1) 44%, rgb(15 10 3 / 0.68));
+}
+@media (hover: hover) {
+  .vision-card:hover img {
+    transform: scale(1.035);
+  }
+}
+.vision-caption {
+  font-size: clamp(22px, 2.3cqw, 29px);
+  font-weight: 625;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.vision-card[data-size='wide'] .vision-caption {
+  font-size: clamp(25px, 3.2cqw, 38px);
+}
+.vision-photo .vision-caption {
+  text-shadow: 0 1px 6px #0003;
+}
+.vision-link,
+.vision-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 50px;
+  background: #fffcf5f2;
+  color: #292b29;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  padding: 5px 10px;
+  max-width: 100%;
+  flex: none;
+  line-height: 1.2;
+}
+.vision-link span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vision-pin {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 7px;
+}
+[data-tone='butter'] {
+  --paper: #ffebbb;
+}
+[data-tone='sage'] {
+  --paper: #d8e7ca;
+}
+[data-tone='peach'] {
+  --paper: #ffdbcc;
+}
+[data-tone='sky'] {
+  --paper: #d9e8ff;
+}
+.vision-paper {
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(145deg, #ffffff38, transparent), var(--paper);
+}
+.vision-paper:before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='145' height='145'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23grain)' opacity='.26' d='M0 0h145v145H0z'/%3E%3C/svg%3E");
+}
+.vision-paper .vision-caption {
+  text-wrap: balance;
+  font:
+    italic 500 clamp(22px, 3.1cqw, 40px)/1.06 Georgia,
+    serif;
+  letter-spacing: -0.042em;
+  -webkit-line-clamp: 4;
+  padding-right: 2px;
+}
+.paper-star {
+  font: 36px/0.8 Georgia;
+  color: #e76c30;
+  transform: rotate(12deg);
+}
+.vision-home {
+  container-type: inline-size;
+  margin: 16px 0;
+}
+.vision-home .vision-card {
+  width: 100%;
+  height: clamp(140px, 24cqw, 215px);
+}
+.vision-tools {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 12px 0 0;
+  flex-wrap: wrap;
+}
+.vision-detail small {
+  margin: 12px 0 0;
+  text-align: center;
+}
+.vision-detail .secondary {
+  overflow-wrap: anywhere;
+}
+.vision-preview {
+  position: relative;
+}
+.vision-preview img {
+  width: 100%;
+  max-height: 235px;
+  display: block;
+  object-fit: contain;
+  background: var(--control, #f6f5f3);
+  border-radius: 18px;
+}
+.vision-preview button {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+.vision-editor .attach {
+  margin: 0 0 16px;
+}
+.vision-preview + .attach {
+  margin: 12px 0;
+}
+.vision-editor textarea {
+  height: 90px;
+  margin-top: 6px;
+}
+.vision-options {
+  display: flex;
+  gap: 7px;
+}
+.vision-options legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.vision-options label {
+  position: relative;
+  flex: 1;
+  margin: 0;
+  background: var(--paper, var(--control, #f4f4f5));
+  text-align: center;
+  padding: 11px 2px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.vision-options [data-tone] {
+  color: #262626;
+}
+.vision-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.vision-options label:has(:checked) {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.vision-options label:focus-within {
+  outline: 2px solid var(--hot);
+  outline-offset: 2px;
+}
+.vision-remove {
+  margin-top: 20px;
+}
+.vision-empty {
+  text-align: center;
+  max-width: 420px;
+  margin: 9vh auto;
+  padding: 15px;
+}
+.vision-empty p {
+  color: var(--soft);
+  margin: 10px 0 22px;
+}
+.vision-empty h3 {
+  font-size: 25px;
+}
+.vision-empty > div {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+.vision-empty span {
+  display: grid;
+  place-items: center;
+  width: 85px;
+  aspect-ratio: 4/5;
+  background: #d8e7ca;
+  transform: rotate(-14deg);
+  border-radius: 15px;
+  box-shadow: 0 6px 12px #14171212;
+}
+.vision-empty span:nth-child(2) {
+  order: 3;
+  background: #ffdbcc;
+  transform: rotate(14deg);
+}
+.vision-empty span:last-child {
+  z-index: 1;
+  margin-inline: -22px;
+  background: #ffebbb;
+  color: #de6833;
+  transform: translateY(-10px);
+}
+@media (max-width: 760px) {
+  .vision-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: calc(6.35cqw - 7px);
+    gap: 8px;
+  }
+  .vision .head {
+    margin: 16px 1px;
+  }
+  .vision .head h2,
+  main:has(.goal-gallery) > .head h2 {
+    font-size: clamp(23px, 6.5vw, 28px);
+  }
+  .vision .head .primary {
+    padding-inline: 14px;
+  }
+  .vision-card {
+    border-radius: 18px;
+    padding: clamp(11px, 3.3cqw, 19px);
+    gap: 6px;
+  }
+  .vision-link {
+    font-size: clamp(11px, 3cqw, 14px);
+    padding: 4px 7px;
+  }
+  .vision-caption {
+    font-size: clamp(17px, 4.9cqw, 23px);
+  }
+  .vision-card[data-size='wide'] .vision-caption {
+    font-size: clamp(20px, 5.4cqw, 29px);
+  }
+  .vision-paper .vision-caption {
+    font-size: clamp(19px, 5.65cqw, 32px);
+  }
+  .paper-star {
+    font-size: 25px;
+  }
+  .vision-paper:has(.vision-link) .paper-star {
+    display: none;
+  }
+  .vision-pin {
+    top: 8px;
+    right: 8px;
+    padding: 5px;
+  }
+  .vision-tools .link {
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .vision .head {
+    gap: 4px;
+  }
+  .vision .head .primary {
+    padding-inline: 10px;
+  }
+  .vision .head h2 {
+    font-size: 21px;
+  }
+  .vision .head .row {
+    gap: 5px;
+  }
+  .vision-card {
+    gap: 4px;
+  }
+  .paper-star {
+    font-size: 19px;
+  }
+}

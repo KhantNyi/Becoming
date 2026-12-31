@@ -59,7 +59,10 @@ function Picker() {
         {templates.map(
           ([name], i) =>
             i !== 4 &&
-            name.toLowerCase().includes(query.trim().toLowerCase()) && (
+            name
+              .toLowerCase()
+              .replace(/[-\s]/g, '')
+              .includes(query.toLowerCase().replace(/[-\s]/g, '')) && (
               <button key={i} className="sample" data-id={i} onClick={() => pick(i)}>
                 <Illustration icon={i} stage={i === 16 ? 0 : 1} />
                 {name}

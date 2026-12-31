@@ -127,7 +127,8 @@ const assert = require('node:assert/strict');
       }
       await button('My goals');
     }
-    await button('Garden');
+    await p.click('nav [data-page=Progress]');
+    await button('My garden');
     await p.waitForSelector('.plant-status');
     await button('Log a goal');
     await drops(1);

@@ -24,7 +24,13 @@ import { MeasureLog } from './measure';
 import { Customize } from './trackers';
 import { Watering, Milestone } from './tree';
 
-const pages = { Home: '/', Goals: '/goals', Notes: '/notes', Progress: '/progress' } as const;
+const pages = {
+  Home: '/',
+  Goals: '/goals',
+  Vision: '/vision',
+  Memories: '/notes',
+  Progress: '/progress',
+} as const;
 type Page = keyof typeof pages;
 type Moment = { icon: number; logId?: string; tracker?: string };
 type Pending = { uid: string; email: string };
@@ -284,7 +290,8 @@ function Dashboard({
                 onClick={() => go(p)}
                 aria-current={
                   path === pages[p] ||
-                  (p === 'Goals' && (path.startsWith('/tracker/') || path === '/goals/garden'))
+                  (p === 'Goals' && path.startsWith('/tracker/')) ||
+                  (p === 'Progress' && path === '/progress/garden')
                     ? 'page'
                     : undefined
                 }

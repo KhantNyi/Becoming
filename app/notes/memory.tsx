@@ -4,7 +4,7 @@ import { day, fmt, time, uid, type Memory } from '../../lib/model';
 import { useBecoming } from '../state';
 import { Icon } from '../ui';
 
-function Photo({ id, draft, alt }: { id: string; draft?: Blob; alt: string }) {
+export function Photo({ id, draft, alt }: { id: string; draft?: Blob; alt: string }) {
   const { repo } = useBecoming();
   const image = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -50,12 +50,32 @@ export function useNote() {
     if (!(await note(item.id, item, files))) return false;
     close();
     play(7);
-    tell(existing ? 'Note updated' : 'Saved to Notes');
+    tell(existing ? 'Note updated' : 'Saved to Memories');
     return true;
   };
 }
-const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
-export function NoteEditor({ item, week, heading }: { item?: Memory; week?: string; heading?: string }) {
+export const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
+export async function validatePhoto(image: File) {
+  if (!allowed.includes(image.type) || image.size > 15 * 1024 * 1024) throw Error();
+  const img = new Image(),
+    url = URL.createObjectURL(image);
+  try {
+    img.src = url;
+    await img.decode();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export function NoteEditor({
+  item,
+  week,
+  heading,
+}: {
+  item?: Memory;
+  week?: string;
+  heading?: string;
+}) {
   const { today, busy, repo, note, close, tell, email } = useBecoming(),
     write = useNote();
   const [photos, setPhotos] = useState(item?.photos || []);
@@ -71,15 +91,7 @@ export function NoteEditor({ item, week, heading }: { item?: Memory; week?: stri
     try {
       const validated = new Map<string, Blob>();
       for (const image of batch) {
-        if (!allowed.includes(image.type) || image.size > 15 * 1024 * 1024) throw Error();
-        const img = new Image(),
-          url = URL.createObjectURL(image);
-        try {
-          img.src = url;
-          await img.decode();
-        } finally {
-          URL.revokeObjectURL(url);
-        }
+        await validatePhoto(image);
         validated.set(uid(), image);
       }
       for (const [id, image] of validated) files.current.set(id, image);

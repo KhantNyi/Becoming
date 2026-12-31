@@ -38,7 +38,7 @@ export function useGarden() {
   const path = usePathname();
   return () => {
     close();
-    if (path !== '/goals/garden') router.push('/goals/garden');
+    if (path !== '/progress/garden') router.push('/progress/garden');
   };
 }
 export function PlantButton({ hero = false }: { hero?: boolean }) {
@@ -78,7 +78,7 @@ export function PlantButton({ hero = false }: { hero?: boolean }) {
 export function PlantDetail({ index, initialStage }: { index?: number; initialStage?: number }) {
   const { db } = useBecoming();
   const visit = useGarden();
-  const onShelf = usePathname() === '/goals/garden';
+  const onShelf = usePathname() === '/progress/garden';
   const growth = plantGrowth(db, index);
   const [selected, preview] = useState(initialStage ?? growth.stage);
   const { species, logs, credits, target } = growth;
@@ -221,7 +221,7 @@ export function GardenButton() {
   const visit = useGarden();
   return (
     <button className="secondary" onClick={visit}>
-      My garden
+      <Icon name="sprout" size={18} /> My garden
     </button>
   );
 }

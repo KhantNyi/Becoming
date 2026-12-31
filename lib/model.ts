@@ -24,7 +24,14 @@ export type Log = {
   amount?: number;
   unit?: string;
 };
+export type VisionOptions = {
+  size: 'small' | 'tall' | 'wide';
+  tone: 'butter' | 'sage' | 'peach' | 'sky';
+  tracker: string;
+};
 export type Memory = {
+  // Active visions share private photo storage but stay out of the timeline until achieved.
+  vision?: VisionOptions;
   id: string;
   day: string;
   title: string;
@@ -36,7 +43,10 @@ export type Memory = {
   cycle?: number;
   week?: string;
 };
+export type Vision = Memory & { vision: VisionOptions };
 export type Preferences = {
+  visionOrder?: string[];
+  pinnedVision?: string;
   thought: boolean;
   notes: boolean;
   recent: boolean;
@@ -77,6 +87,10 @@ export const templates: [string, Period, number][] = [
   ['Learning', 'week', 3],
   ['Travel', 'any', 1],
   ['Run', 'week', 3],
+  ['Dieting', 'day', 1],
+  ['Skincare', 'day', 1],
+  ['Language learning', 'week', 3],
+  ['Self-improvement', 'any', 1],
 ];
 export const pad = (n: number) => String(n).padStart(2, '0');
 export const day = (d = new Date()) =>
@@ -257,6 +271,10 @@ export const illustrations: [string, string, string, string, string][] = [
   ['Sketchbook', 'Notebook', 'Sketch', 'Watercolor', 'Finished painting'],
   ['Island', 'Sandbar', 'Palm tree', 'Hammock', 'Island retreat'],
   ['Running', 'Treadmill', 'Outdoor run', 'Road race', 'Marathon finish'],
+  ['Dieting', 'Fresh apple', 'Salad bowl', 'Avocado salad', 'Balanced bowl'],
+  ['Skincare', 'Cleanser', 'Moisturizer', 'Serum', 'Skincare tray'],
+  ['Language learning', 'Flashcards', 'First words', 'Conversation', 'World of languages'],
+  ['Laptop', 'Open laptop', 'Study notes', 'Growing workspace', 'Focus desk'],
 ];
 export function thresholds(t: Pick<Tracker, 'period' | 'target' | 'unit' | 'icon'>) {
   // A kilometre or a page is not an extra session. Art still advances per log.
@@ -405,6 +423,18 @@ export function highlights(db: Data, logs: Log[]) {
       measured: [...amounts].map(([unit, n]) => formatAmount(n) + ' ' + unit).join(' · '),
     }));
 }
+export function board(db: Data) {
+  const order = new Map((db.prefs.visionOrder ?? []).map((id, i) => [id, i]));
+  return db.notes
+    .filter((n): n is Vision => !!n.vision)
+    .sort((a, b) => (order.get(a.id) ?? -1) - (order.get(b.id) ?? -1));
+}
+
+export function achieve(item: Vision, cycle: number, now = new Date()): Memory {
+  const { vision, ...memory } = item;
+  return { ...memory, day: day(now), cycle, createdAt: +now, updatedAt: +now };
+}
+
 export function weeklyReview(db: Data, today: string, offset = 0) {
   const from = shift(start(today, 'week'), offset * 7);
   const end = shift(from, 6);
@@ -414,7 +444,7 @@ export function weeklyReview(db: Data, today: string, offset = 0) {
   const prior = range(shift(from, -7), shift(to, -7));
   const days = new Set(logs.map((l) => l.day)).size;
   const goals = highlights(db, logs);
-  const notes = db.notes.filter((n) => n.day >= from && n.day <= to);
+  const notes = db.notes.filter((n) => !n.vision && n.day >= from && n.day <= to);
   const reflection = db.notes.find((n) => n.week === from);
   const lead = goals[0];
   const comparison = prior.length ? logs.length - prior.length : null;
@@ -458,6 +488,7 @@ export function gardenMemories(db: Data, index: number, today = day()) {
     (previous?.completed ? shift(previous.completed, 1) : (logs.at(-1)?.day ?? db.firstDay));
   const to = db.garden[index + 1]?.started ?? plant.completed ?? today;
   const notes = db.notes.filter((n) => {
+    if (n.vision) return false;
     if (n.cycle !== undefined) return n.cycle === index;
     // Older notes predate plant IDs. Give a switch day to the new plant.
     const next = db.garden[index + 1];

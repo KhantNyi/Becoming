@@ -12,13 +12,15 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#ffffff',
     background_color: '#ffffff',
     icons: [
-      { src: '/assets/app-192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/assets/app-512.png', sizes: '512x512', type: 'image/png' },
-      { src: '/assets/app-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/assets/app-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/assets/app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/assets/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+      { src: '/assets/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
       { name: 'My goals', url: '/goals' },
-      { name: 'My garden', url: '/goals/garden' },
+      { name: 'Vision board', url: '/vision' },
+      { name: 'My garden', url: '/progress/garden' },
       { name: 'Memories', url: '/notes' },
     ],
   };

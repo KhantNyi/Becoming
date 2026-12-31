@@ -565,6 +565,11 @@
   }
 }
 
+.frame.routine {
+  background-image: url(/assets/growth/routines.webp);
+  background-size: 400% 400%;
+}
+.illustration:has(.routine),
 .illustration[data-icon='16'],
 .illustration[data-icon='3'] {
   mix-blend-mode: normal;
@@ -726,6 +731,28 @@
 .celebrating[data-icon='1'] .frame {
   animation: tilt 0.5s 2;
 }
+.celebrating[data-icon='17'] .frame {
+  animation: tilt 0.55s 2;
+}
+.celebrating[data-icon='18'] .frame {
+  animation: pulse 0.65s 2;
+}
+.celebrating[data-icon='20'] .frame {
+  animation: laptop-open 0.95s ease-out;
+  transform-origin: bottom center;
+}
+@keyframes laptop-open {
+  0% {
+    transform: perspective(450px) rotateX(-55deg);
+  }
+  60% {
+    transform: perspective(450px) rotateX(8deg);
+  }
+  100% {
+    transform: perspective(450px) rotateX(0deg);
+  }
+}
+.celebrating[data-icon='19'] .frame,
 .celebrating[data-icon='7'] .frame {
   animation: flip 1.2s;
 }

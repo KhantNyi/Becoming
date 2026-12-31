@@ -21,6 +21,10 @@ const sprites: [string, number][] = [
   ['craft', 1],
   ['extra', 2],
   ['run', 0],
+  ['routines', 0],
+  ['routines', 1],
+  ['routines', 2],
+  ['routines', 3],
 ];
 export function Plant({ stage, species = 'Monstera' }: { stage: number; species?: Species }) {
   if (species !== 'Monstera') {
@@ -76,6 +80,11 @@ export function Illustration({
     >
       {sheet === 'monstera' ? (
         <Plant stage={[0, 2, 3, 5][stage]} />
+      ) : sheet === 'routines' ? (
+        <span
+          className="frame routine"
+          style={{ backgroundPosition: (stage * 100) / 3 + '% ' + (row * 100) / 3 + '%' }}
+        />
       ) : sheet === 'run' ? (
         <span
           className="frame runner"

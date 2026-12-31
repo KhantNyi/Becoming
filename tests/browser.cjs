@@ -55,7 +55,7 @@ const allRecords = require('./records.cjs');
     await p.waitForSelector('.bookmark.filled');
     await p.locator('#quick input').fill('Test note <span>');
     await p.locator('#quick input').press('Enter');
-    await click('nav [data-page=Notes]');
+    await click('nav [data-page=Memories]');
     await p.waitForURL('**/notes');
     await p.getByText('Test note <span>', { exact: true }).click();
     await p.locator('textarea').fill('New text');

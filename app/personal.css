@@ -36,6 +36,12 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 7px;
 }
+.sample,
+.interest-grid button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-wrap: balance;
+}
 .interest-grid button {
   border-radius: 17px;
   border: 1px solid var(--line);
