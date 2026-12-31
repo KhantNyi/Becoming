@@ -36,14 +36,14 @@ function Photo({ id, draft, alt }: { id: string; draft?: Blob; alt: string }) {
 }
 
 export function useNote() {
-  const { note, tell, close, play } = useBecoming();
+  const { db, note, tell, close, play } = useBecoming();
   return async (
-    fields: Pick<Memory, 'title' | 'body' | 'photos' | 'quote'>,
+    fields: Pick<Memory, 'title' | 'body' | 'photos' | 'quote' | 'week'>,
     existing?: Memory,
     files?: Map<string, Blob>,
   ) => {
     const item = {
-      ...(existing || { id: uid(), day: day(), createdAt: Date.now() }),
+      ...(existing || { id: uid(), day: day(), createdAt: Date.now(), cycle: db.garden.length - 1 }),
       ...fields,
       updatedAt: Date.now(),
     };
@@ -55,7 +55,7 @@ export function useNote() {
   };
 }
 const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
-export function NoteEditor({ item }: { item?: Memory }) {
+export function NoteEditor({ item, week, heading }: { item?: Memory; week?: string; heading?: string }) {
   const { today, busy, repo, note, close, tell, email } = useBecoming(),
     write = useNote();
   const [photos, setPhotos] = useState(item?.photos || []);
@@ -96,7 +96,7 @@ export function NoteEditor({ item }: { item?: Memory }) {
     const title = String(form.get('title')).trim(),
       body = String(form.get('body')).trim();
     if (!title && !body && !photos.length) return setError('Add a photo or a few words.');
-    if (!working) await write({ title, body, photos }, item, files.current);
+    if (!working) await write({ title, body, photos, ...(week ? { week } : {}) }, item, files.current);
   }
   async function remove(old: Memory) {
     setWorking(true);
@@ -128,12 +128,12 @@ export function NoteEditor({ item }: { item?: Memory }) {
         placeholder="Title (optional)"
         aria-label="Note title"
         maxLength={120}
-        defaultValue={item?.title}
+        defaultValue={item?.title ?? heading}
       />
       <textarea
         name="body"
         aria-label="Note"
-        placeholder="What’s on your mind?"
+        placeholder={week ? 'What would you like to take into next week?' : 'What’s on your mind?'}
         maxLength={30000}
         defaultValue={item?.body}
       />

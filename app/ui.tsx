@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 const paths = {
+  sprout: 'M12 21v-7C12 8 16 4 22 4c0 6-4 10-10 10M12 17C12 11 8 8 2 8c0 6 4 9 10 9',
+  list: 'M3 6h18M3 12h18M3 18h18',
   moon: 'M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z',
   sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
   account: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
@@ -13,6 +15,7 @@ const paths = {
   add: 'M12 5v14M5 12h14',
   check: 'M4 12l5 5L20 6',
   close: 'M5 5l14 14M5 19 19 5',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
   pencil: 'M4 15 16 3q2-2 5 4L9 19l-6 2 1-6ZM14 5l5 5M4 15l5 4',
   drop: 'M12 2C9 7 5 10 5 15a7 7 0 0 0 14 0c0-5-4-8-7-13Z',
   save: 'M6 3h12q1 0 1 1v17l-7-5-7 5V4q0-1 1-1Z',

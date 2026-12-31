@@ -1,0 +1,229 @@
+.intention {
+  margin-top: 15px;
+  font-size: 16px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.hero .message {
+  overflow-wrap: anywhere;
+}
+.measure label,
+.personalize label,
+.amount-field {
+  margin-top: 14px;
+}
+.measure input,
+.personalize input,
+.amount-field input {
+  margin-top: 6px;
+}
+.measure .row {
+  overflow-wrap: anywhere;
+}
+.measure .illustration {
+  width: 84px;
+}
+.measure .amount-field input {
+  font-size: 26px;
+  font-weight: 540;
+}
+.personalize small,
+.measure small {
+  margin-top: 6px;
+}
+.personalize .interest-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.interest-grid button {
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 8px 2px;
+  font-size: 13px;
+  line-height: 1.2;
+  position: relative;
+}
+.interest-grid .illustration {
+  width: min(70px, 85%);
+}
+.interest-grid [aria-pressed='true'] {
+  border-color: var(--green, #63834b);
+  background: var(--control, #f0f5eb);
+}
+.interest-grid [aria-pressed='true']:after {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  content: '✓';
+  font-size: 13px;
+  background: #486731;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  line-height: 18px;
+}
+.panel.setup.configure {
+  margin: 4vh auto;
+  width: min(580px, 94%);
+}
+.configure .interest-grid button {
+  margin: 0;
+}
+.install-help {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.install-help p {
+  margin: 10px 0;
+}
+.compact .install-help {
+  position: absolute;
+  right: 5%;
+  top: 72px;
+  width: min(370px, 92vw);
+  z-index: 4;
+  box-shadow: 0 12px 60px #16241c30;
+}
+.install.compact .link {
+  font-size: 14px;
+}
+.weekly {
+  margin: 16px auto 24px;
+  background: linear-gradient(120deg, var(--surface, #f7f9f2), var(--field, #fff));
+  overflow-wrap: anywhere;
+}
+.weekly h3,
+.album-head h3 {
+  margin: 0 0 5px;
+  font-size: 23px;
+}
+.weekly .head {
+  margin: 0;
+}
+.weekly .circle:disabled {
+  opacity: 0.4;
+}
+.weekly-content,
+.album-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.weekly-content {
+  margin-top: 16px;
+}
+.weekly-content > div:first-child {
+  flex: 1 1 280px;
+}
+.weekly-content p {
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.4;
+  margin: 0 0 6px;
+}
+.weekly-content .row {
+  gap: 15px;
+}
+.recap-totals,
+.recap-memories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(232px, 100%), 1fr));
+  gap: 8px 22px;
+  margin-top: 16px;
+}
+.recap-goal {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+}
+.recap-goal .illustration {
+  width: 56px;
+}
+.recap-memories {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.recap-memories .note {
+  min-height: 108px;
+  margin: 0;
+}
+.album {
+  padding: 12px 3px 0;
+  margin-top: 20px;
+}
+.album .help {
+  text-align: center;
+}
+.album-head small {
+  font-variant-numeric: tabular-nums;
+}
+.month-summary {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.chart div {
+  min-width: 0;
+}
+.chart b,
+.chart small {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .intention {
+    font-size: 13px;
+    margin-top: 9px;
+  }
+  .weekly-content .primary {
+    font-size: 14px;
+    padding: 9px 12px;
+  }
+  .weekly .head .row {
+    gap: 6px;
+  }
+  .weekly .circle {
+    min-height: 35px;
+    min-width: 35px;
+    padding: 6px;
+  }
+  .weekly small,
+  .album small {
+    font-size: 13px;
+  }
+  .weekly h3,
+  .album-head h3 {
+    font-size: 20px;
+  }
+  .recap-memories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .album-head {
+    gap: 6px;
+  }
+  .personalize .interest-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .weekly-content .row {
+    gap: 10px;
+  }
+  .welcome-head .row {
+    gap: 7px;
+  }
+}
+@media (display-mode: standalone) {
+  body {
+    padding-top: env(safe-area-inset-top);
+  }
+  .sheet-body {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}

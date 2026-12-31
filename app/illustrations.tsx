@@ -7,7 +7,7 @@ const sprites: [string, number][] = [
   ['essentials', 0],
   ['rituals', 0],
   ['essentials', 2],
-  ['essentials', 1],
+  ['strength', 0],
   ['extra', 1],
   ['monstera', 0],
   ['rituals', 2],
@@ -20,9 +20,11 @@ const sprites: [string, number][] = [
   ['balance', 0],
   ['craft', 1],
   ['extra', 2],
+  ['run', 0],
 ];
 export function Plant({ stage, species = 'Monstera' }: { stage: number; species?: Species }) {
   if (species !== 'Monstera') {
+    const pine = species === 'Pine bonsai';
     const row = (species === 'Pink orchid' ? 2 : 0) + Math.floor(stage / 3);
     return (
       <span
@@ -31,9 +33,9 @@ export function Plant({ stage, species = 'Monstera' }: { stage: number; species?
         data-stage={stage}
         aria-hidden="true"
         style={{
-          backgroundImage: 'url(/assets/growth/garden.webp)',
-          backgroundSize: '300% 400%',
-          backgroundPosition: (stage % 3) * 50 + '% ' + (row * 100) / 3 + '%',
+          backgroundImage: pine ? 'url(/assets/growth/bonsai.webp)' : 'url(/assets/growth/garden.webp)',
+          backgroundSize: pine ? '300% 200%' : '300% 400%',
+          backgroundPosition: (stage % 3) * 50 + '% ' + (row * 100) / (pine ? 1 : 3) + '%',
         }}
       />
     );
@@ -74,6 +76,16 @@ export function Illustration({
     >
       {sheet === 'monstera' ? (
         <Plant stage={[0, 2, 3, 5][stage]} />
+      ) : sheet === 'run' ? (
+        <span
+          className="frame runner"
+          style={{ backgroundPosition: (stage % 2) * 100 + '% ' + Math.floor(stage / 2) * 100 + '%' }}
+        />
+      ) : sheet === 'strength' ? (
+        <span
+          className="frame athlete"
+          style={{ backgroundPosition: [4.2, 34, 65.1, 96][stage] + '% center' }}
+        />
       ) : (
         <span
           className="frame"

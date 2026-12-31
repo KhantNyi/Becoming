@@ -32,7 +32,6 @@ html[data-theme='night'] {
     .secondary,
     #account,
     #custom,
-    .goal-log,
     .tabs,
     .attach,
     .viewer img,
@@ -61,13 +60,7 @@ html[data-theme='night'] {
   color: var(--soft);
 }
 [data-theme='night']
-  :is(
-    .tile.complete,
-    .plant-stages .reached,
-    .garden-current,
-    .shelf,
-    .seed-options button[aria-pressed='true']
-  ) {
+  :is(.tile.complete, .plant-stages .reached, .seed-options button[aria-pressed='true']) {
   background: #273a2b;
   color: var(--green);
   border-color: #48634d;
@@ -82,7 +75,7 @@ html[data-theme='night'] {
 [data-theme='night'] :is(.hero-plant, .illustration, .plant-art) {
   mix-blend-mode: normal;
 }
-[data-theme='night'] :is(.frame, .plant-art[data-species='Monstera'], .clay) {
+[data-theme='night'] :is(.frame:not(.athlete, .runner), .plant-art[data-species='Monstera'], .clay) {
   filter: url(#paper);
 }
 [data-theme='night'] .bloom {

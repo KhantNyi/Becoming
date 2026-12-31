@@ -11,7 +11,7 @@ export type State = {
   email: string | null;
   save: (data: Data) => Promise<boolean>;
   note: (id: string, value: Memory | null, files?: Map<string, Blob>) => Promise<boolean>;
-  log: (t: Tracker, at?: Date, memo?: string) => Promise<boolean>;
+  log: (t: Tracker, at?: Date, memo?: string, amount?: number) => Promise<boolean>;
   modal: (title: string, body: ReactNode) => void;
   close: () => void;
   tell: (message: string, undo?: () => void) => void;

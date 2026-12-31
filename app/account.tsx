@@ -6,7 +6,9 @@ import { local } from '../lib/local';
 import { cloud } from '../lib/cloud';
 import { Plant } from './illustrations';
 import { ThemeButton } from './theme';
-import { initial } from '../lib/model';
+import { Personalize, PersonalSettings } from './personalize';
+import { InstallButton } from './install';
+import { initial, type Data } from '../lib/model';
 import { useBecoming, type Session } from './state';
 
 export async function logout() {
@@ -23,11 +25,13 @@ export function Setup({
 }) {
   const [error, setError] = useState(''),
     [loading, setLoading] = useState(false);
-  async function start(copy: boolean) {
+  const [custom, customize] = useState(false);
+  const [defaults] = useState(initial);
+  async function start(copy: boolean, selected: Data = defaults) {
     setLoading(true);
     try {
       const repo = cloud(uid),
-        data = copy ? await local.load() : initial();
+        data = copy ? await local.load() : selected;
       const profile = await repo.initialize(data, copy ? local : undefined);
       if (firebase().auth.currentUser?.uid === uid) complete({ repo, data: profile, email, uid });
     } catch (e) {
@@ -35,20 +39,41 @@ export function Setup({
       setLoading(false);
     }
   }
+  if (custom)
+    return (
+      <section className="panel setup configure">
+        <h2>Make it yours</h2>
+        <Personalize
+          data={defaults}
+          fresh
+          busy={loading}
+          back={() => customize(false)}
+          finish={(data) => start(false, data)}
+        />
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </section>
+    );
   return (
     <section className="panel setup">
       <h2>Welcome to Becoming</h2>
       <p>{email}</p>
-      <p>
-        Start with four ready-made goals, or bring over goals, notes and photos from your previous device
-        profile on this browser.
+      <p className="help">
+        Choose what you want to track, start fresh with four suggested goals, or import your previous
+        browser profile.
       </p>
+      <button className="primary full" disabled={loading} onClick={() => customize(true)}>
+        Personalize my dashboard
+      </button>
       {error && (
         <p role="alert" className="error">
           {error}
         </p>
       )}
-      <button className="primary full" disabled={loading} onClick={() => start(false)}>
+      <button className="secondary full" disabled={loading} onClick={() => start(false)}>
         Start fresh
       </button>
       <button className="secondary full" disabled={loading} onClick={() => start(true)}>
@@ -61,12 +86,16 @@ export function Setup({
   );
 }
 export function Account({ exitGuest }: { exitGuest: () => void }) {
-  const { email, busy } = useBecoming();
+  const { email, busy, modal } = useBecoming();
   return (
     <div className="account">
       <p>
         {email ? 'Signed in as ' + email : 'Guest logs, photos and notes disappear on exit or refresh.'}
       </p>
+      <button className="secondary full" onClick={() => modal('Make it yours', <PersonalSettings />)}>
+        Personalize my dashboard
+      </button>
+      <InstallButton />
       <button className="primary full" onClick={email ? logout : exitGuest} disabled={busy}>
         {email ? 'Sign out' : 'Exit guest mode'}
       </button>
@@ -100,7 +129,10 @@ export function SignIn({ onGuest }: { onGuest: () => void }) {
           <img src="/assets/leaf.svg" alt="" />
           Becoming
         </div>
-        <ThemeButton />
+        <div className="row">
+          <InstallButton compact />
+          <ThemeButton />
+        </div>
       </div>
       <section className="welcome-card">
         <div className="welcome-picture">

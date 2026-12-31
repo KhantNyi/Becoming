@@ -10,7 +10,12 @@ async function signup(p, copy = false) {
   await p.fill('input[name=email]', email);
   await p.fill('input[name=password]', password);
   await p.click('.account .primary');
-  await p.getByText(copy ? 'Copy device data' : 'Start fresh').click();
+  await p
+    .getByRole('button', {
+      name: copy ? 'Copy device data' : 'Start fresh',
+      exact: true,
+    })
+    .click();
   await p.waitForSelector('.sync');
   const r = await fetch(
     'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-becoming',

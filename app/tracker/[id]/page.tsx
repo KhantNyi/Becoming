@@ -3,6 +3,9 @@ import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
   schedule,
+  onceDaily,
+  formatAmount,
+  sumFor,
   goalGrowth,
   illustrations,
   logLabel,
@@ -19,6 +22,7 @@ import { useBecoming } from '../../state';
 import { Editor, Pause, Past, History } from '../../trackers';
 import { GoalPicture } from '../../illustrations';
 import { Icon, Heading } from '../../ui';
+import { MeasureLog } from '../../measure';
 import { Graph } from '../../graph';
 
 export default function TrackerPage() {
@@ -44,8 +48,11 @@ function Detail({ t, start }: { t: Tracker; start: string }) {
   const past = () => modal('Add a past log', <Past t={t} selected={selected} reveal={reveal} />);
   const { days, active, total, offset } = calendar(db, t.id, month);
   const current = month === monthStart(today),
-    label = date(month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  const done = status(db, t, today).done && t.period === 'day' && t.target === 1;
+    label = date(month).toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric',
+    });
+  const done = status(db, t, today).done && onceDaily(t);
   const metric = summary(db, t, today);
   const growth = goalGrowth(db, t);
   const [view, preview] = useState<{ total: number; stage: number }>();
@@ -125,7 +132,9 @@ function Detail({ t, start }: { t: Tracker; start: string }) {
                 <button
                   className="primary"
                   onClick={async () => {
-                    if (await log(t)) reveal(today);
+                    if (t.unit)
+                      modal('Log ' + t.name, <MeasureLog t={t} onSaved={() => reveal(today)} />);
+                    else if (await log(t)) reveal(today);
                   }}
                 >
                   <Icon name="add" size={18} />
@@ -196,6 +205,11 @@ function Detail({ t, start }: { t: Tracker; start: string }) {
             <span>
               {total} {total === 1 ? 'log' : 'logs'}
             </span>
+            {t.unit && (
+              <span>
+                {formatAmount(sumFor(db.logs, t, month, shift(monthStart(month, 1), -1)))} {t.unit}
+              </span>
+            )}
             <span>
               {active} active {active === 1 ? 'day' : 'days'}
             </span>

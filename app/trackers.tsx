@@ -3,6 +3,9 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import {
   templates,
+  onceDaily,
+  formatAmount,
+  validAmount,
   thresholds,
   goalGrowth,
   tracker,
@@ -20,6 +23,7 @@ import {
   type Preferences,
 } from '../lib/model';
 import { useBecoming } from './state';
+import { MeasurementFields, AmountField } from './measure';
 import { Heading, Icon } from './ui';
 import { Illustration, IllustrationPicker, GoalPicture } from './illustrations';
 
@@ -57,7 +61,7 @@ function Picker() {
             i !== 4 &&
             name.toLowerCase().includes(query.trim().toLowerCase()) && (
               <button key={i} className="sample" data-id={i} onClick={() => pick(i)}>
-                <Illustration icon={i} stage={1} />
+                <Illustration icon={i} stage={i === 16 ? 0 : 1} />
                 {name}
               </button>
             ),
@@ -86,6 +90,7 @@ export function Editor({ t }: { t: Tracker }) {
       name,
       period,
       icon,
+      unit: String(f.get('unit') === 'custom' ? f.get('customUnit') : f.get('unit') || '').trim(),
       target: period === 'any' ? 1 : Number(f.get('target')),
       description: String(f.get('description')).trim(),
       pinned: f.has('pin'),
@@ -98,7 +103,9 @@ export function Editor({ t }: { t: Tracker }) {
     if (
       await save({
         ...db,
-        trackers: existing ? db.trackers.map((a) => (a.id === t.id ? item : a)) : [...db.trackers, item],
+        trackers: existing
+          ? db.trackers.map((a) => (a.id === t.id ? item : a))
+          : [...db.trackers, item],
       })
     ) {
       close();
@@ -138,12 +145,7 @@ export function Editor({ t }: { t: Tracker }) {
           ))}
         </select>
       </label>
-      {period !== 'any' && (
-        <label id="target">
-          Times per {period}
-          <input required type="number" min={1} max={9999} name="target" defaultValue={t.target} />
-        </label>
-      )}
+      <MeasurementFields t={t} period={period} />
       <label className="toggle">
         Show on Home
         <input name="pin" type="checkbox" defaultChecked={t.pinned} />
@@ -213,7 +215,7 @@ export function Customize() {
   const { db, save, close, email } = useBecoming();
   const active = db.trackers.filter((t) => !t.paused);
   const [drag, setDrag] = useState('');
-  const update = (key: keyof Preferences) =>
+  const update = (key: keyof Pick<Preferences, 'thought' | 'notes' | 'motion' | 'recent'>) =>
     save({ ...db, prefs: { ...db.prefs, [key]: !db.prefs[key] } });
   function move(id: string, index: number) {
     if (index < 0 || index >= active.length) return;
@@ -274,7 +276,9 @@ export function Customize() {
       <button className="primary full" onClick={close}>
         Done
       </button>
-      <p className="help">{email ? 'Signed in as '+email : 'Guest changes last until exit or refresh.'}</p>
+      <p className="help">
+        {email ? 'Signed in as ' + email : 'Guest changes last until exit or refresh.'}
+      </p>
     </>
   );
 }
@@ -301,7 +305,7 @@ export function Pause({ t }: { t: Tracker }) {
 export function Tile({ t }: { t: Tracker }) {
   const { db, today, log, busy } = useBecoming();
   const { done } = status(db, t, today);
-  const locked = done && t.period === 'day' && t.target === 1;
+  const locked = done && onceDaily(t);
   const growth = goalGrowth(db, t);
   return (
     <article className={'tile ' + (done ? 'complete' : '')}>
@@ -338,6 +342,11 @@ export function History({ logs, compact = false }: { logs: Log[]; compact?: bool
               <Illustration icon={t.icon} stage={goalGrowth(db, t).stage} />
               <span className="fill">
                 <strong>{t.name}</strong>
+                {l.unit && l.amount && (
+                  <small>
+                    {formatAmount(l.amount)} {l.unit}
+                  </small>
+                )}
                 {l.memo && <small>{l.memo}</small>}
               </span>
               <small>
@@ -370,11 +379,12 @@ export function History({ logs, compact = false }: { logs: Log[]; compact?: bool
 function Entry({ item, t }: { item: Log; t: Tracker }) {
   const { db, save, close, tell, busy } = useBecoming(),
     router = useRouter();
-  async function update(memo?: string) {
+  async function update(memo?: string, amount?: number) {
+    if (item.unit && memo !== undefined && !validAmount(amount)) return;
     const logs =
       memo === undefined
         ? db.logs.filter((l) => l.id !== item.id)
-        : db.logs.map((l) => (l.id === item.id ? { ...l, memo } : l));
+        : db.logs.map((l) => (l.id === item.id ? { ...l, memo, ...(l.unit ? { amount } : {}) } : l));
     if (await save({ ...db, logs })) {
       close();
       tell(
@@ -388,7 +398,8 @@ function Entry({ item, t }: { item: Log; t: Tracker }) {
       id="entryForm"
       onSubmit={(e) => {
         e.preventDefault();
-        update(String(new FormData(e.currentTarget).get('memo')).trim());
+        const f = new FormData(e.currentTarget);
+        update(String(f.get('memo')).trim(), Number(f.get('amount')));
       }}
     >
       <div className="entry-scene">
@@ -397,6 +408,7 @@ function Entry({ item, t }: { item: Log; t: Tracker }) {
       <p>
         {fmt(item.day, true)} · {time(item.at)}
       </p>
+      {item.unit && <AmountField unit={item.unit} value={item.amount} />}
       <textarea
         aria-label="Log note"
         name="memo"
@@ -442,11 +454,11 @@ export function Past({
       setError('Choose a time in the past.');
       return;
     }
-    if (t.period === 'day' && t.target === 1 && count(db, t.id, day(at), day(at))) {
+    if (onceDaily(t) && count(db, t.id, day(at), day(at))) {
       setError('Already logged for this day.');
       return;
     }
-    if (await log(t, at, String(f.get('memo')))) reveal(day(at));
+    if (await log(t, at, String(f.get('memo')), Number(f.get('amount')))) reveal(day(at));
   }
   return (
     <form id="past" onSubmit={submit}>
@@ -465,6 +477,7 @@ export function Past({
         Time
         <input required type="time" name="time" defaultValue="12:00" />
       </label>
+      {t.unit && <AmountField unit={t.unit} />}
       <label>
         Note (optional)
         <input name="memo" maxLength={120} />

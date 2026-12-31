@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from 'next';
+import { InstallProvider } from './install';
 import { BeApp } from './shell';
 import '../style.css';
 import './growth.css';
 import './garden.css';
 import './guest.css';
+import './shelf.css';
 import './theme.css';
-export const metadata: Metadata = { title: 'Becoming', icons: { icon: '/assets/leaf.svg' } };
+import './personal.css';
+export const metadata: Metadata = {
+  title: 'Becoming',
+  appleWebApp: { capable: true, title: 'Becoming', statusBarStyle: 'default' },
+  icons: { icon: '/assets/leaf.svg', apple: '/assets/app-180.png' },
+};
 export const viewport: Viewport = { themeColor: '#ffffff', viewportFit: 'cover' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -26,7 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </filter>
           </defs>
         </svg>
-        <BeApp>{children}</BeApp>
+        <InstallProvider>
+          <BeApp>{children}</BeApp>
+        </InstallProvider>
       </body>
     </html>
   );

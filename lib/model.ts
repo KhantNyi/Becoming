@@ -3,6 +3,7 @@ export type Tracker = {
   id: string;
   name: string;
   description?: string;
+  unit?: string;
   icon: number;
   // Keep earned stages stable when someone edits their schedule.
   milestones?: number[];
@@ -13,7 +14,16 @@ export type Tracker = {
   reminder: string;
   dismissed?: string;
 };
-export type Log = { id: string; tracker: string; day: string; at: number; memo: string; cycle?: number };
+export type Log = {
+  id: string;
+  tracker: string;
+  day: string;
+  at: number;
+  memo: string;
+  cycle?: number;
+  amount?: number;
+  unit?: string;
+};
 export type Memory = {
   id: string;
   day: string;
@@ -23,8 +33,17 @@ export type Memory = {
   createdAt?: number;
   updatedAt?: number;
   quote?: string;
+  cycle?: number;
+  week?: string;
 };
-export type Preferences = { thought: boolean; notes: boolean; recent: boolean; motion: boolean };
+export type Preferences = {
+  thought: boolean;
+  notes: boolean;
+  recent: boolean;
+  motion: boolean;
+  name?: string;
+  intention?: string;
+};
 export type Data = {
   firstDay: string;
   trackers: Tracker[];
@@ -57,6 +76,7 @@ export const templates: [string, Period, number][] = [
   ['Meditation', 'day', 1],
   ['Learning', 'week', 3],
   ['Travel', 'any', 1],
+  ['Run', 'week', 3],
 ];
 export const pad = (n: number) => String(n).padStart(2, '0');
 export const day = (d = new Date()) =>
@@ -76,7 +96,16 @@ export const uid = () =>
   globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2);
 export function tracker(icon: number): Tracker {
   const [name, period, target] = templates[icon];
-  return { id: uid(), icon, name, period, target, pinned: true, paused: false, reminder: '' };
+  return {
+    id: uid(),
+    icon,
+    name,
+    period,
+    target,
+    pinned: true,
+    paused: false,
+    reminder: '',
+  };
 }
 export function initial(): Data {
   return {
@@ -91,23 +120,49 @@ export function initial(): Data {
 }
 export const count = (db: Data, id: string, from: string, to: string) =>
   db.logs.filter((l) => l.tracker === id && l.day >= from && l.day <= to).length;
+export const formatAmount = (amount: number) =>
+  Number(amount.toFixed(3)).toLocaleString('en-US', {
+    maximumFractionDigits: 3,
+  });
+export const validAmount = (n: number | undefined): n is number =>
+  typeof n === 'number' && n > 0 && n <= 1e9 && Number(n.toFixed(3)) === n;
+export function sumFor(logs: Log[], t: Tracker, from: string, to: string) {
+  let n = 0;
+  for (const l of logs) {
+    if (l.tracker !== t.id || l.day < from || l.day > to) continue;
+    if (!t.unit) n++;
+    else if (l.unit === t.unit && validAmount(l.amount)) n += l.amount;
+  }
+  return Number(n.toFixed(3));
+}
+export const onceDaily = (t: Tracker) => !t.unit && t.period === 'day' && t.target === 1;
 export function status(db: Data, t: Tracker, today = day()) {
-  const n = count(db, t.id, start(today, t.period), today);
+  const n = sumFor(db.logs, t, start(today, t.period), today);
   return { n, done: t.period !== 'any' && n >= t.target };
 }
-export function createLog(db: Data, t: Tracker, when = new Date(), memo = '') {
+export function createLog(db: Data, t: Tracker, when = new Date(), memo = '', amount?: number) {
   const key = day(when);
   if (t.paused || !Number.isFinite(+when) || key > day()) return;
-  if (t.period === 'day' && t.target === 1 && count(db, t.id, key, key)) return;
-  const entry = { id: uid(), cycle: db.garden.length - 1, tracker: t.id, day: key, at: +when, memo };
+  if (t.unit && !validAmount(amount)) return;
+  if (onceDaily(t) && count(db, t.id, key, key)) return;
+  const entry = {
+    id: uid(),
+    cycle: db.garden.length - 1,
+    tracker: t.id,
+    day: key,
+    at: +when,
+    memo,
+    ...(t.unit ? { unit: t.unit, amount } : {}),
+  };
   db.logs.unshift(entry);
   db.logs.sort((a, b) => b.at - a.at);
   return entry;
 }
 export function weeks(db: Data, id: string, today = day()) {
+  const t = db.trackers.find((t) => t.id === id);
   return Array.from({ length: 4 }, (_, i) => {
     const from = shift(start(today, 'week'), 7 * (i - 3));
-    return { from, n: count(db, id, from, shift(from, 6)) };
+    return { from, n: t ? sumFor(db.logs, t, from, shift(from, 6)) : 0 };
   });
 }
 export function monthStart(key: string, offset = 0) {
@@ -130,7 +185,12 @@ export function calendar(db: Data, id: string, key: string) {
   for (let cursor = first; cursor < end; cursor = shift(cursor, 1)) {
     days.push({ key: cursor, count: counts.get(cursor) || 0 });
   }
-  return { days, total, active: counts.size, offset: (date(first).getDay() + 6) % 7 };
+  return {
+    days,
+    total,
+    active: counts.size,
+    offset: (date(first).getDay() + 6) % 7,
+  };
 }
 
 export const thoughts = [
@@ -159,7 +219,8 @@ export const fmt = (key: string, long = false) =>
     ...(long ? { year: 'numeric' } : {}),
   });
 export function schedule(t: Tracker) {
-  if (t.period === 'any') return 'Whenever';
+  if (t.period === 'any') return t.unit ? 'Whenever · ' + t.unit : 'Whenever';
+  if (t.unit) return formatAmount(t.target) + ' ' + t.unit + ' per ' + t.period;
   return t.target === 1
     ? { day: 'Daily', week: 'Once a week', month: 'Once a month' }[t.period]
     : t.target + ' times a ' + t.period;
@@ -167,8 +228,9 @@ export function schedule(t: Tracker) {
 export function summary(db: Data, t: Tracker, today: string) {
   const { n, done } = status(db, t, today);
   if (t.paused) return 'Paused';
-  if (t.period === 'any') return n + ' this week';
+  if (t.period === 'any') return formatAmount(n) + (t.unit ? ' ' + t.unit : '') + ' this week';
   const unit = t.period === 'day' ? 'today' : 'this ' + t.period;
+  if (t.unit) return formatAmount(n) + ' of ' + formatAmount(t.target) + ' ' + t.unit + ' ' + unit;
   if (done && t.target === 1) {
     const last = db.logs.find((l) => l.tracker === t.id)!;
     return t.period === 'day' ? (t.icon === 1 ? 'Taken ' : 'Done ') + time(last.at) : 'Done ' + unit;
@@ -181,7 +243,7 @@ export const illustrations: [string, string, string, string, string][] = [
   ['Bedroom', 'Fresh sheets', 'Desk and chair', 'Desk setup', 'Sunlit workspace'],
   ['Vitamins', 'Vitamins', 'Orange slices', 'Morning tray', 'Citrus breakfast'],
   ['Trail', 'Footpath', 'Shady tree', 'Lakeside bench', 'Mountain bridge'],
-  ['Strength', 'First flex', 'Building strength', 'Stronger arms', 'Power flex'],
+  ['Strength', 'First workout', 'Building strength', 'Full-body strength', 'Peak performance'],
   ['Crystal', 'Crystal point', 'Quartz trio', 'Crystal cluster', 'Polished gem'],
   ['Houseplant', 'Seedling', 'New leaves', 'Split leaves', 'Full Monstera'],
   ['Aquarium', 'Water glass', 'Goldfish bowl', 'Planted tank', 'Aquarium'],
@@ -194,9 +256,11 @@ export const illustrations: [string, string, string, string, string][] = [
   ['Zen stones', 'River stone', 'Balanced stones', 'Lotus bud', 'Lotus pool'],
   ['Sketchbook', 'Notebook', 'Sketch', 'Watercolor', 'Finished painting'],
   ['Island', 'Sandbar', 'Palm tree', 'Hammock', 'Island retreat'],
+  ['Running', 'Treadmill', 'Outdoor run', 'Road race', 'Marathon finish'],
 ];
-export function thresholds(t: Pick<Tracker, 'period' | 'target'>) {
-  const n = t.target;
+export function thresholds(t: Pick<Tracker, 'period' | 'target' | 'unit' | 'icon'>) {
+  // A kilometre or a page is not an extra session. Art still advances per log.
+  const n = t.unit ? (templates[t.icon]?.[1] === t.period ? templates[t.icon][2] : 1) : t.target;
   switch (t.period) {
     case 'month':
       return [0, 1, Math.max(3, 2 * n), Math.max(6, 4 * n)];
@@ -237,6 +301,14 @@ export const plants = {
     'New growth',
     'Flourishing',
   ],
+  'Pine bonsai': [
+    'Pine sprout',
+    'New needles',
+    'First branches',
+    'Young pine',
+    'Spreading canopy',
+    'Mature bonsai',
+  ],
   'Orange tree': [
     'Citrus sprout',
     'Sapling',
@@ -255,26 +327,43 @@ export const plants = {
   ],
 };
 export type Species = keyof typeof plants;
-type PlantRecord = { species: Species; carry?: number; completed?: string; previousStage?: number };
+type PlantRecord = {
+  started?: string;
+  species: Species;
+  carry?: number;
+  completed?: string;
+  previousStage?: number;
+};
 
 // Retain every stage earned under the previous growth schedule.
 export function restoreGarden(db: Data): PlantRecord[] {
   if (db.garden?.length) return db.garden;
   return [
-    { species: 'Monstera', previousStage: growth(db.logs.length + db.water.length, oldSteps).stage },
+    {
+      species: 'Monstera',
+      previousStage: growth(db.logs.length + db.water.length, oldSteps).stage,
+    },
   ];
 }
-export function plantGrowth(db: Data) {
-  const index = db.garden.length - 1;
+export function plantGrowth(db: Data, index = db.garden.length - 1) {
   const current = db.garden[index];
   const steps = current.previousStage
     ? plantSteps.map((step, i) => (i <= current.previousStage! ? oldSteps[i] : step))
     : plantSteps;
   const logs = db.logs.filter((l) => (l.cycle ?? 0) === index);
   const credits = index === 0 ? db.water.length : (current.carry ?? 0);
-  const result = growth(logs.length + credits, steps);
   const target = steps[steps.length - 1];
-  return { ...result, target, mature: result.total >= target, species: current.species, logs, credits };
+  // Collected plants stay mature even if older logs are later removed.
+  const archived = index < db.garden.length - 1;
+  const result = growth(archived ? target : logs.length + credits, steps);
+  return {
+    ...result,
+    target,
+    mature: result.total >= target,
+    species: current.species,
+    logs,
+    credits,
+  };
 }
 
 export function nextPlant(db: Data, species: Species): Data | undefined {
@@ -282,8 +371,110 @@ export function nextPlant(db: Data, species: Species): Data | undefined {
   if (!mature || species === active) return;
   const garden = db.garden.slice();
   const index = garden.length - 1;
-  garden[index] = { ...garden[index], completed: garden[index].completed ?? day() };
-  garden.push({ species, carry: total - target });
+  garden[index] = {
+    ...garden[index],
+    completed: garden[index].completed ?? day(),
+  };
+  garden.push({ species, started: day(), carry: total - target });
   return { ...db, garden };
 }
 export const logLabel = (n: number) => n + (n === 1 ? ' log' : ' logs');
+
+// Keep sums grouped by the units recorded at the time, even after a goal is edited.
+export function highlights(db: Data, logs: Log[]) {
+  const groups = new Map<string, { tracker: Tracker; count: number; amounts: Map<string, number> }>();
+  const trackers = new Map(db.trackers.map((t) => [t.id, t]));
+  for (const log of logs) {
+    const tracker = trackers.get(log.tracker);
+    if (!tracker) continue;
+    const row = groups.get(tracker.id) ?? {
+      tracker,
+      count: 0,
+      amounts: new Map<string, number>(),
+    };
+    row.count++;
+    if (log.unit && validAmount(log.amount))
+      row.amounts.set(log.unit, (row.amounts.get(log.unit) ?? 0) + log.amount);
+    groups.set(tracker.id, row);
+  }
+  return [...groups.values()]
+    .sort((a, b) => b.count - a.count)
+    .map(({ tracker, count, amounts }) => ({
+      tracker,
+      count,
+      measured: [...amounts].map(([unit, n]) => formatAmount(n) + ' ' + unit).join(' · '),
+    }));
+}
+export function weeklyReview(db: Data, today: string, offset = 0) {
+  const from = shift(start(today, 'week'), offset * 7);
+  const end = shift(from, 6);
+  const to = end > today ? today : end;
+  const range = (a: string, b: string) => db.logs.filter((l) => l.day >= a && l.day <= b);
+  const logs = range(from, to);
+  const prior = range(shift(from, -7), shift(to, -7));
+  const days = new Set(logs.map((l) => l.day)).size;
+  const goals = highlights(db, logs);
+  const notes = db.notes.filter((n) => n.day >= from && n.day <= to);
+  const reflection = db.notes.find((n) => n.week === from);
+  const lead = goals[0];
+  const comparison = prior.length ? logs.length - prior.length : null;
+  const dayLabel = days === 1 ? 'day' : 'days';
+  let insight = 'A quiet week. You can still save something worth remembering.';
+  if (lead) {
+    insight =
+      'You logged ' +
+      lead.tracker.name +
+      ' ' +
+      (lead.count === 1 ? 'once' : lead.count + ' times') +
+      (lead.measured ? ' (' + lead.measured + ')' : '') +
+      '.';
+    const leadDays = new Set(logs.filter((l) => l.tracker === lead.tracker.id).map((l) => l.day));
+    const partner = goals[1]?.tracker;
+    const together =
+      partner &&
+      new Set(logs.filter((l) => l.tracker === partner.id && leadDays.has(l.day)).map((l) => l.day))
+        .size;
+    if (partner && together && together >= 2)
+      insight += ' On ' + together + ' of those days, you also logged ' + partner.name + '.';
+    else if (comparison !== null && comparison > 0)
+      insight +=
+        ' That’s ' +
+        comparison +
+        ' more ' +
+        (comparison === 1 ? 'entry' : 'entries') +
+        ' across all goals than the same days last week.';
+    else if (goals.length > 1)
+      insight += ' You made time for ' + goals.length + ' goals across ' + days + ' ' + dayLabel + '.';
+    else if (days > 1) insight += ' Those entries span ' + days + ' ' + dayLabel + '.';
+  }
+  return { from, to, logs, days, goals, notes, reflection, insight };
+}
+export function gardenMemories(db: Data, index: number, today = day()) {
+  const plant = db.garden[index];
+  const { logs } = plantGrowth(db, index);
+  const previous = db.garden[index - 1];
+  const from =
+    plant.started ??
+    (previous?.completed ? shift(previous.completed, 1) : (logs.at(-1)?.day ?? db.firstDay));
+  const to = db.garden[index + 1]?.started ?? plant.completed ?? today;
+  const notes = db.notes.filter((n) => {
+    if (n.cycle !== undefined) return n.cycle === index;
+    // Older notes predate plant IDs. Give a switch day to the new plant.
+    const next = db.garden[index + 1];
+    const first = plant.started ?? (previous?.completed ? shift(previous.completed, 1) : '');
+    return n.day >= first && (next?.started ? n.day < next.started : n.day <= to);
+  });
+  const dates = [
+    from,
+    ...logs.map((l) => l.day),
+    ...notes.map((n) => n.day),
+    ...(index === 0 ? db.water : []),
+  ].sort();
+  return {
+    from: dates[0],
+    to: dates[dates.length - 1] > to ? dates[dates.length - 1] : to,
+    notes,
+    goals: highlights(db, logs),
+    days: new Set(logs.map((l) => l.day)).size,
+  };
+}

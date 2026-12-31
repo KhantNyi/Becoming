@@ -210,52 +210,174 @@
 }
 .goal-gallery {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 32px 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
   margin-top: 20px;
 }
 .goal-card {
-  text-align: center;
-  min-width: 0;
+  position: relative;
   display: flex;
-  align-items: center;
   flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 21px 18px;
+  background: var(--surface, #fff);
+  border-radius: 25px;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 4px #18181d05;
+  scroll-margin-block: 12px 105px;
 }
 .goal-open {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
   width: 100%;
-  border-radius: 20px;
-  padding: 5px;
-  line-height: 1.28;
+  flex: 1;
+  gap: 16px;
+  text-align: left;
+  justify-content: start;
+  border-radius: 16px;
+}
+/* The history target covers the card except for its independent action buttons. */
+.goal-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 25px;
+}
+.goal-open:active {
+  transform: none;
 }
 .goal-open .illustration {
-  width: min(91%, 214px);
+  width: min(33%, 145px);
+  margin-left: -5px;
   transition: transform 0.22s;
 }
-.goal-open strong {
-  font-size: clamp(19px, 2vw, 23px);
+.goal-copy {
+  min-width: 0;
+  flex: 1;
 }
-.goal-open small {
-  font-size: 15px;
+.goal-copy strong,
+.goal-copy > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   overflow-wrap: anywhere;
+}
+.goal-copy strong {
+  padding-right: 32px;
+  font-size: clamp(21px, 2.1vw, 26px);
+  line-height: 1.18;
+  font-weight: 660;
+}
+.goal-copy > span {
+  margin-top: 7px;
+  color: var(--blue);
+  font-size: 17px;
+  line-height: 1.32;
+  font-weight: 445;
+  letter-spacing: -0.022em;
+}
+.goal-edit {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.goal-edit svg {
+  stroke-width: 3.8;
 }
 .goal-actions {
   display: flex;
-  gap: 8px;
+  gap: 18px;
   align-items: center;
-  margin-top: 5px;
+}
+.goal-actions button {
+  position: relative;
+}
+.goal-progress {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 560;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.goal-track {
+  height: 7px;
+  background: var(--control, #ededee);
+  margin-top: 8px;
+  border-radius: 9px;
+}
+.goal-track > div {
+  background: var(--hot);
+  border-radius: inherit;
+  height: 100%;
+  transition:
+    width 0.42s ease-out,
+    background 0.35s;
 }
 .goal-log {
-  background: #f5f5f5;
-  border-radius: 20px;
-  padding: 8px 15px;
-  font-size: 15px;
-  min-height: 40px;
+  background: var(--dark);
+  color: white;
+  box-shadow: var(--lift);
+  min-height: 44px;
+  border-radius: 25px;
+  padding: 8px 19px;
+  font-size: 16px;
+  font-weight: 600;
+  gap: 5px;
 }
-.goal-actions .muted {
-  min-width: 40px;
+.goal-card[data-complete='true'] .goal-log {
+  color: var(--green, #2c562d);
+  background: color-mix(in srgb, var(--green, #82b947) 17%, var(--surface, white));
+  box-shadow: none;
+}
+.goal-card[data-complete='true'] .goal-track > div {
+  background: var(--green, #59934c);
+}
+@media (max-width: 760px) {
+  .goal-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 15px;
+  }
+}
+@media (max-width: 980px) {
+  .goal-card {
+    padding: 10px 14px 14px;
+    gap: 6px;
+    border-radius: 22px;
+  }
+  .goal-open {
+    gap: 11px;
+  }
+  .goal-copy strong {
+    font-size: clamp(20px, 5.8vw, 23px);
+  }
+  .goal-copy > span {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  .goal-edit {
+    top: 3px;
+    right: 3px;
+  }
+  .goal-actions {
+    gap: 14px;
+  }
+  .goal-progress {
+    font-size: 15px;
+  }
+  .goal-track {
+    margin-top: 6px;
+    height: 6px;
+  }
+  .goal-log {
+    padding: 8px 15px;
+    min-height: 41px;
+    font-size: 15px;
+  }
 }
 .goal-feature {
   display: grid;
@@ -442,17 +564,28 @@
     transform: translateY(6px);
   }
 }
-@keyframes flex-arm {
+
+.illustration[data-icon='16'],
+.illustration[data-icon='3'] {
+  mix-blend-mode: normal;
+}
+.frame.athlete {
+  margin: auto;
+  width: 75%;
+  aspect-ratio: 3 / 4;
+  background-image: url(/assets/growth/physique.webp);
+  background-size: 400% 100%;
+}
+@keyframes strength-rise {
   0%,
   100% {
-    transform: rotate(0);
+    transform: translateY(0);
   }
-  35%,
-  55% {
-    transform: rotate(-9deg);
+  22% {
+    transform: translateY(2%) scale(0.97);
   }
-  45% {
-    transform: rotate(-6deg);
+  52% {
+    transform: translateY(-5%) scale(1.04);
   }
 }
 @keyframes pulse {
@@ -466,9 +599,6 @@
   }
 }
 @media (max-width: 980px) {
-  .goal-gallery {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .goal-controls .row {
     gap: 7px;
   }
@@ -506,20 +636,6 @@
   }
   .entry .illustration {
     width: 39px;
-  }
-  .goal-gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 12px;
-  }
-  .goal-open small {
-    font-size: 13px;
-  }
-  .goal-actions {
-    gap: 2px;
-  }
-  .goal-log {
-    font-size: 14px;
-    padding: 7px 12px;
   }
   .tracker > .head {
     margin: 2px 0 18px;
@@ -575,9 +691,6 @@
   .steps button {
     font-size: 12px;
   }
-  .goal-open strong {
-    font-size: 17px;
-  }
   .log-toast .potted {
     width: 43px;
   }
@@ -607,8 +720,8 @@
   animation: clean-light 1.6s;
 }
 .celebrating[data-icon='3'] .frame {
-  animation: flex-arm 1.2s;
-  transform-origin: 20% 70%;
+  animation: strength-rise 1.1s;
+  transform-origin: 50% 100%;
 }
 .celebrating[data-icon='1'] .frame {
   animation: tilt 0.5s 2;
@@ -754,5 +867,22 @@
   16%,
   78% {
     opacity: 1;
+  }
+}
+
+.frame.runner {
+  background-image: url(/assets/growth/run.webp);
+  background-size: 200% 200%;
+}
+.celebrating .runner {
+  animation: run-stride 0.36s ease-in-out 3;
+}
+@keyframes run-stride {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  48% {
+    transform: translateY(-5%);
   }
 }

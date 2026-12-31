@@ -16,8 +16,9 @@ function Hero() {
   return (
     <section className="hero">
       <div className="message">
-        <span>Today’s thought</span>
+        <span>{db.prefs.name ? 'For ' + db.prefs.name : 'Today’s thought'}</span>
         <h1>{quote}</h1>
+        {db.prefs.intention && <p className="intention">{db.prefs.intention}</p>}
       </div>
       <PlantButton hero />
       <button
@@ -90,6 +91,7 @@ export default function Home() {
       </div>
       {db.prefs.thought && <Hero />}
       {!db.prefs.thought && <PlantButton />}
+      {!db.prefs.thought && db.prefs.intention && <p className="intention">{db.prefs.intention}</p>}
       <Reminders />
       <Heading title="Quick log">
         <button className="link" onClick={() => modal('Edit Home', <Customize />)}>

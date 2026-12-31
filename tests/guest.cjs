@@ -31,6 +31,14 @@ const assert = require('node:assert/strict');
     await button('Try as guest');
     await drops(4);
     await snap('guest-home');
+    await button('Account');
+    await button('Personalize my dashboard');
+    await p.fill('.personalize [name=name]', 'Sky');
+    await button('Reading');
+    await button('Save preferences');
+    await p.getByText('For Sky').waitFor();
+    assert.equal(await p.locator('.tile').count(), 6);
+    await drops(4);
     await button('Log Clean room');
     await p.getByText('New growth', { exact: true }).waitFor();
     await button('Replay');
@@ -45,6 +53,8 @@ const assert = require('node:assert/strict');
     await p.setInputFiles('#photos', 'public/assets/clay.png');
     await p.waitForSelector('#previews img[src]');
     await p.click('#noteForm .primary');
+    await p.waitForSelector('#quick');
+    await p.locator('.photo-note').scrollIntoViewIfNeeded();
     await p.waitForSelector('.photo-note img[src]');
     await button('Preview growth');
     await button('Orange tree');
@@ -60,16 +70,27 @@ const assert = require('node:assert/strict');
     await drops(269);
     await button('Log Walk');
     await button('Visit my garden');
-    assert.equal(await p.locator('.shelf figure').count(), 1);
+    await p.waitForSelector('.shelf .specimen');
+    assert.equal(await p.locator('.shelf .specimen').count(), 1);
+    await p.locator('.album .photo-note').scrollIntoViewIfNeeded();
+    await p.waitForSelector('.album .photo-note img[src]');
+    await button('Grow a new plant');
     await button('Monstera');
     await button('Plant Monstera');
-    await drops(0);
+    await p.waitForSelector('.shelf [aria-pressed=true] [data-species="Monstera"][data-stage="0"]');
     await p.click('.theme-toggle');
     await button('Preview growth');
     await button('See the full garden');
-    assert.equal(await p.locator('.shelf figure').count(), 3);
+    await p.waitForSelector('.shelf .specimen:nth-child(4)');
+    assert.equal(await p.locator('.shelf .specimen').count(), 4);
     await snap('guest-garden');
+    await p.locator('.shelf .specimen').first().click();
+    await p.locator('.growth-strip button').nth(2).click();
+    await p.waitForSelector('.plant-detail [data-stage="2"]');
     await button('Close');
+    await p.click('nav [data-page=Home]');
+    await p.waitForSelector('#quick');
+    await p.locator('.photo-note').scrollIntoViewIfNeeded();
     await p.waitForSelector('.photo-note img[src]');
     await p.click('nav [data-page=Goals]');
     await p.waitForSelector('.goal-open');
@@ -79,10 +100,37 @@ const assert = require('node:assert/strict');
       assert.ok(await p.locator('#sheet').evaluate((el) => el.scrollWidth <= el.clientWidth));
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
     }
+    await button('Pine bonsai');
     await button('Stage 1, 0 drops');
     await button('Start at zero drops');
     await p.click('nav [data-page=Home]');
     await drops(0);
+    await button('Log Run');
+    await drops(1);
+    await p.waitForSelector('.tile .runner');
+    await p.click('nav [data-page=Goals]');
+    for (const [name, frame, labels] of [
+      [
+        'Gym',
+        'athlete',
+        ['First workout', 'Building strength', 'Full-body strength', 'Peak performance'],
+      ],
+      ['Run', 'runner', ['Treadmill', 'Outdoor run', 'Road race', 'Marathon finish']],
+    ]) {
+      await button('View ' + name + ' history');
+      await p.waitForSelector('.evolution .' + frame);
+      for (const [i, title] of labels.entries()) {
+        await p.locator('.steps button').nth(i).click();
+        await p.locator('.evolution p').filter({ hasText: title }).waitFor();
+        await p.waitForTimeout(350);
+        await p.locator('.evolution').screenshot({ path: 'work/' + frame + i + '.png' });
+      }
+      await button('My goals');
+    }
+    await button('Garden');
+    await p.waitForSelector('.plant-status');
+    await button('Log a goal');
+    await drops(1);
     await button('Exit guest mode');
     await button('Try as guest');
     await drops(4);

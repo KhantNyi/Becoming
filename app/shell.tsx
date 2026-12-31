@@ -20,6 +20,7 @@ import {
 import { Context, type Session } from './state';
 import { Account, SignIn, Setup, logout } from './account';
 import { Art, Icon } from './ui';
+import { MeasureLog } from './measure';
 import { Customize } from './trackers';
 import { Watering, Milestone } from './tree';
 
@@ -198,9 +199,13 @@ function Dashboard({
     notes.sort((a, b) => b.day.localeCompare(a.day) || (b.createdAt || 0) - (a.createdAt || 0));
     return persist({ ...db, notes }, () => repo.writeNote(id, value, images));
   };
-  async function log(t: Tracker, at = new Date(), memo = '') {
+  async function log(t: Tracker, at = new Date(), memo = '', amount?: number) {
+    if (t.unit && amount === undefined) {
+      modal('Log ' + t.name, <MeasureLog t={t} />);
+      return false;
+    }
     const next = { ...db, logs: [...db.logs] };
-    const entry = createLog(next, t, at, memo);
+    const entry = createLog(next, t, at, memo, amount);
     if (!entry) return false;
     const goal = goalGrowth(next, t),
       plant = plantGrowth(next);
@@ -278,7 +283,8 @@ function Dashboard({
                 data-page={p}
                 onClick={() => go(p)}
                 aria-current={
-                  path === pages[p] || (p === 'Goals' && path.startsWith('/tracker/'))
+                  path === pages[p] ||
+                  (p === 'Goals' && (path.startsWith('/tracker/') || path === '/goals/garden'))
                     ? 'page'
                     : undefined
                 }

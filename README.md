@@ -16,19 +16,26 @@ Guest mode uses an in-memory repository. Exiting or refreshing clears all guest 
 
 ## Accounts and import
 
-Sign in or select **Create an account**. On first sign-in, **Copy device data** imports a previous browser profile, including photos. **Start fresh** uses the default trackers and no history. The original device copy stays in the browser. After importing from a shared browser, clear that old site data if other users should not be able to import it. Use the profile icon to sign out and return to the sign-in screen.
+Sign in or select **Create an account**. On first sign-in, **Copy device data** imports a previous browser profile, including photos. **Personalize my dashboard** lets you choose starter goals, a name and a personal reminder. Reopen it from Account to change that reminder or add more goals without resetting your history. Guests can try it from Account too. **Start fresh** uses the default trackers and no history. The original device copy stays in the browser. After importing from a shared browser, clear that old site data if other users should not be able to import it. Use the profile icon to sign out and return to the sign-in screen.
 
 ## Using the dashboard
 
-- Tap a Home tile to log a goal. Open **Goals** to see every illustration, including paused goals. Tap one to explore its milestones, calendar, weekly graph and history. Select a date to review or backfill a log. Tap an entry to edit its note.
+- Tap a Home tile to log a goal. Open **Goals → List** for illustrated previews. Each card shows up to two lines of your description, or an activity summary or upcoming milestone if left blank. Scheduled goals show progress toward your target. Open-ended goals show the last log date. Tap **…** to edit, **Log** to record an entry, or the card to see the full description, milestones, calendar, weekly graph and history. Select a date to review or backfill a log. Tap an entry to edit its note or measurement.
+- In **Goals → Edit → Track by**, choose one tap, kilometres, miles, minutes, hours or a custom unit like pages. Measured goals take positive amounts with up to three decimal places. A session earns one drop regardless of its size. Previous entries keep their units. A measured target and its chart only sum matching units. One-tap targets count sessions across all units.
 - **Notes** opens Memories. Save text, photos or both. A memory can have up to eight images of 15 MB each, subject to browser storage. Its date is the local day the note was created. It stays the same after edits. **On this day** shows earlier years with the same month and day.
 - Select **Edit** to reorder trackers, hide sections, or disable animations. Choose **Add tracker** for a preset or a custom goal.
-- Weeks begin on Monday. Daily goals with a target of one accept a single log per local calendar day. Open-ended goals show a weekly count. There is no streak or missed-day penalty.
+- Weeks begin on Monday. Daily one-tap goals with a target of one accept a single log per local calendar day. Open-ended goals show a weekly count. There is no streak or missed-day penalty.
+- **Progress → This week** summarizes activity through today, with a previous-week comparison over the same weekdays or an observation about goals logged together. Use the arrows to visit earlier weeks. **Write a reflection** adds a memory linked to the selected week, dated when you wrote it.
 - In-app reminders appear on Home after the chosen local time. They work while the page is open. Bookmark a thought to save it in Notes.
 - Night mode follows the device setting until you use the moon or sun in the header. Your choice is saved in this browser.
 - Every goal log waters your current plant. Tap it for the breakdown and six growth stages at 0, 5, 30, 90, 180 and 270 drops. At three logs per day, full growth takes about 90 days. Each new stage opens a celebration with an undo option. Earlier manual waterings count. Previously mature Monsteras keep the original 100-drop threshold.
-- Open **Progress → My garden** to see mature plants and choose your next species. When you switch, the old plant stays in your garden and extra drops carry over. Editing older cycles cannot remove collected plants. Deleting current logs removes their drops. Pauses are free.
-- Each tracker has four illustrated milestones based on its schedule. For a weekly goal with a target of one, the stages are 0, 3, 8 and 12 logs. Changing the schedule after logging preserves the original thresholds. Tap any milestone to preview it without changing the log count. Custom trackers can use any of the sixteen illustrations.
+- Open **Goals → Garden** or **Progress → My garden** to see your current plant and collection. Select a plant to explore its six growth stages, activity and log history. Choose from Monstera, orange tree, pink orchid and pine bonsai. When you switch, the old plant stays in your garden and extra drops carry over. Editing older cycles cannot remove collected plants. Deleting current logs removes their drops. Pauses are free.
+- Select a mature plant to see its active days, goal totals, notes and photos. The album links to your original memories. Notes saved before this feature use their dates to infer which plant they belong to. New notes store the plant cycle, including when two cycles fall on the same day.
+- Each tracker has four illustrated milestones based on its schedule. For a weekly goal with a target of one, the stages are 0, 3, 8 and 12 logs. Changing the schedule after logging preserves the original thresholds. Tap any milestone to preview it without changing the log count. Gym uses four full-body strength stages. **Add goal → Run** starts on a treadmill and progresses through an outdoor run, a road race and a marathon finish. With the default three runs per week, the four stages are reached at 0, 9, 24 and 36 logs. Custom trackers can use any of the seventeen illustrations.
+
+## Install on mobile
+
+Open the production site over HTTPS and choose **Install** on the welcome screen or **Install Becoming** in Account. On iPhone and iPad use Safari’s **Share → Add to Home Screen**. The production service worker caches the reconnect page only. Installation does not enable offline logging or account sync. Use a production build on localhost for installation tests.
 
 ## Firebase
 
@@ -51,7 +58,9 @@ $env:NEXT_PUBLIC_FIREBASE_EMULATORS='1'
 node node_modules/next/dist/bin/next dev --webpack -H 127.0.0.1 -p 4180
 ```
 
-Run `npm run test:browser` and `npm run test:firebase` in a third terminal. It checks for the emulator notice before entering synthetic test credentials. It exercises local import, sign-in, account isolation, cross-device loading, stale write protection, photo deletion and undo. Auth and Firestore run on loopback ports 9099 and 8187 under `demo-becoming`. Close the emulator terminal sessions when finished. Keep the emulator flag unset for normal builds.
+Run `npm run test:browser`, `npm run test:personal` and `npm run test:firebase` in a third terminal. The test suite checks for the emulator notice before entering synthetic test credentials. It exercises personalization, measured goals, weekly reflections, garden albums, local import, sign-in, account isolation, cross-device loading, stale write protection, photo deletion and undo. Auth and Firestore run on loopback ports 9099 and 8187 under `demo-becoming`. Close the emulator terminal sessions when finished. Keep the emulator flag unset for normal builds.
+
+With a local production build running on port 4173, run `npm run test:install` to check the manifest, icons, browser installability, offline screen and recovery.
 
 ## Artwork
 

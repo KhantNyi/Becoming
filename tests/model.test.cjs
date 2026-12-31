@@ -145,3 +145,123 @@ test('a partially grown plant from the old dashboard keeps its earned leaves', (
   assert.equal(plantGrowth(db).stage, 3);
   assert.equal(plantGrowth(db).target, 270);
 });
+
+test('garden history follows each plant through switches and old log removals', () => {
+  const { plantGrowth, nextPlant } = require('../lib/model.ts');
+  const first = initial();
+  first.water = Array(269).fill('2024-03-01');
+  createLog(first, first.trackers[2], noon('2024-03-02'));
+  const second = nextPlant(first, 'Pine bonsai');
+  createLog(second, second.trackers[3], noon('2024-03-03'));
+  assert.equal(plantGrowth(second, 0).logs[0].day, '2024-03-02');
+  assert.equal(plantGrowth(second, 0).species, 'Monstera');
+  assert.equal(plantGrowth(second, 1).species, 'Pine bonsai');
+  assert.equal(plantGrowth(second, 1).total, 1);
+  second.logs.pop();
+  assert.equal(plantGrowth(second, 0).mature, true);
+  assert.equal(plantGrowth(second, 0).logs.length, 0);
+  assert.equal(plantGrowth(second).total, 1);
+});
+
+test('Run progresses separately from Walk while contributing to the same plant', () => {
+  const { goalGrowth, plantGrowth, illustrations, thresholds } = require('../lib/model.ts');
+  const db = initial();
+  const run = tracker(16);
+  db.trackers.push(run);
+  assert.equal(run.name, 'Run');
+  assert.deepEqual(thresholds(run), [0, 9, 24, 36]);
+  for (let i = 0; i <= 36; i++) {
+    if (i) createLog(db, run, noon(shift('2024-03-01', i)));
+    const label = illustrations[run.icon][1 + goalGrowth(db, run).stage];
+    assert.equal(
+      label,
+      i >= 36 ? 'Marathon finish' : i >= 24 ? 'Road race' : i >= 9 ? 'Outdoor run' : 'Treadmill',
+    );
+  }
+  assert.equal(plantGrowth(db).total, 36);
+  assert.equal(goalGrowth(db, db.trackers[2]).total, 0);
+});
+
+test('fractional amounts can repeat daily and each valid log counts as a single drop', () => {
+  const { plantGrowth, goalGrowth } = require('../lib/model.ts');
+  const db = initial(),
+    t = db.trackers[1],
+    key = '2025-12-31';
+  t.unit = 'km';
+  for (const value of [undefined, NaN, Infinity, -1, 0, 0.0001, 1e10])
+    assert.equal(createLog(db, t, noon(key), '', value), undefined);
+  for (const value of [0.1, 0.2, 0.7]) createLog(db, t, noon(key), '', value);
+  assert.deepEqual(status(db, t, key), { n: 1, done: true });
+  assert.equal(plantGrowth(db).total, 3);
+  assert.equal(goalGrowth(db, t).total, 3);
+  assert.equal(weeks(db, t.id, key).at(-1).n, 1);
+});
+test('changing units keeps original measurements and separates weekly progress', () => {
+  const { highlights } = require('../lib/model.ts');
+  const db = initial(),
+    t = db.trackers[2],
+    key = '2025-12-31';
+  createLog(db, t, noon(key));
+  t.unit = 'km';
+  createLog(db, t, noon(key), '', 2.25);
+  t.unit = 'min';
+  createLog(db, t, noon(key), '', 10);
+  assert.equal(status(db, t, key).n, 10);
+  assert.equal(highlights(db, db.logs)[0].measured, '10 min · 2.25 km');
+  assert.equal(db.logs[1].unit, 'km');
+  t.unit = '';
+  assert.equal(status(db, t, key).n, 3);
+});
+test('weekly comparison uses matching weekdays over the year boundary and links late reflections', () => {
+  const { weeklyReview } = require('../lib/model.ts');
+  const db = initial(),
+    t = db.trackers[2];
+  for (const key of ['2024-12-23', '2024-12-27', '2024-12-30', '2025-01-01'])
+    createLog(db, t, noon(key));
+  db.notes.push({
+    week: '2024-12-23',
+    day: '2025-01-01',
+    title: 'Looking back',
+  });
+  const review = weeklyReview(db, '2025-01-01');
+  assert.equal(review.from, '2024-12-30');
+  assert.equal(review.days, 2);
+  assert.match(review.insight, /1 more entry/);
+  const last = weeklyReview(db, '2025-01-01', -1);
+  assert.equal(last.logs.length, 2);
+  assert.equal(last.reflection.title, 'Looking back');
+  assert.equal(last.to, '2024-12-29');
+});
+test('garden albums keep same-day transitions distinct and date older untagged notes', () => {
+  const { gardenMemories } = require('../lib/model.ts');
+  const db = initial(),
+    boundary = '2024-12-31';
+  db.garden = [
+    { species: 'Monstera', completed: boundary },
+    { species: 'Pink orchid', started: boundary },
+  ];
+  db.notes = [
+    { day: boundary, cycle: 0, title: 'First' },
+    { day: boundary, cycle: 1, title: 'Second' },
+    { day: '2024-12-30', title: 'Legacy' },
+    { day: boundary, title: 'Legacy on switch' },
+  ];
+  assert.deepEqual(
+    gardenMemories(db, 0).notes.map((n) => n.title),
+    ['First', 'Legacy'],
+  );
+  assert.deepEqual(
+    gardenMemories(db, 1).notes.map((n) => n.title),
+    ['Second', 'Legacy on switch'],
+  );
+});
+
+test('weekly insight counts shared dates only once per day', () => {
+  const { weeklyReview } = require('../lib/model.ts');
+  const db = initial();
+  for (const key of ['2025-02-03', '2025-02-04']) {
+    for (const t of [db.trackers[2], db.trackers[2], db.trackers[3]]) createLog(db, t, noon(key));
+  }
+  const review = weeklyReview(db, '2025-02-05');
+  assert.match(review.insight, /On 2 of those days, you also logged Gym/);
+});

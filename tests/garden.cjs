@@ -6,7 +6,10 @@ const { signup } = require('./records.cjs');
 (async () => {
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {
-    const p = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+    const p = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      colorScheme: 'dark',
+    });
     p.setDefaultTimeout(16000);
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
@@ -28,10 +31,14 @@ const { signup } = require('./records.cjs');
     await p.waitForSelector('.hero-plant[data-drops="269"]');
     assert.equal(await p.locator('html').getAttribute('data-theme'), 'light');
     await p.click('.theme-toggle');
+    await p.fill('#quick input', 'Before the orchid');
+    await p.click('#quick button');
+    await p.getByText('Before the orchid').waitFor();
     await p.click('.hero-plant');
     await p.click('.plant-detail .secondary');
     assert.equal(await p.locator('.seed-options').count(), 0);
-    await p.click('[aria-label=Close]');
+    await p.waitForSelector('.specimen');
+    await p.click('.plant-status .primary');
     await p.click('[aria-label="Log Walk"]');
     await p.getByText('Your plant joined the garden!').waitFor();
     await p.waitForTimeout(750);
@@ -46,10 +53,13 @@ const { signup } = require('./records.cjs');
       'none',
     );
     await p.click('.milestone .primary');
-    await p.waitForSelector('.shelf figure');
+    await p.waitForSelector('.shelf .specimen');
     await snap('garden');
+    await p.getByText('Grow a new plant', { exact: true }).click();
     await p.getByRole('button', { name: 'Pink orchid', exact: true }).click();
-    await p.click('.garden .primary');
+    await p.click('.plant-picker .primary');
+    await p.waitForSelector('.shelf .specimen:nth-child(2)');
+    await p.click('nav [data-page=Home]');
     await p.waitForSelector('.hero-plant[data-drops="0"] [data-species="Pink orchid"]');
     await p.click('[aria-label="Log Walk"]');
     await p.waitForSelector('.hero-plant[data-drops="1"]');
@@ -57,10 +67,15 @@ const { signup } = require('./records.cjs');
     await p.waitForSelector('.hero-plant[data-drops="1"] [data-species="Pink orchid"]');
     await p.click('nav [data-page=Progress]');
     await p.getByText('My garden', { exact: true }).click();
-    await p.locator('.shelf figure').getByText('Monstera').waitFor();
-    assert.equal(await p.locator('.shelf figure').count(), 1);
+    await p.locator('.shelf .specimen').getByText('Monstera').waitFor();
+    assert.equal(await p.locator('.shelf .specimen').count(), 2);
     assert.equal(await p.locator('.seed-options').count(), 0);
     await snap('collection');
+    assert.equal(await p.locator('.album').count(), 0);
+    await p.locator('.shelf .specimen').first().click();
+    await p.locator('.album').getByText('Before the orchid').waitFor();
+    await p.locator('.album').scrollIntoViewIfNeeded();
+    await snap('album');
     assert.deepEqual(errors, []);
     console.log(
       'Passed night mode, maturity, undo, reduced motion, species selection, garden reload and next cycle',

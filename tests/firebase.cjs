@@ -38,7 +38,10 @@ async function rules() {
     a.localId +
     '/';
   const request = (url, user, method = 'GET') =>
-    fetch(base + url, { method, headers: user ? { Authorization: 'Bearer ' + user.idToken } : {} });
+    fetch(base + url, {
+      method,
+      headers: user ? { Authorization: 'Bearer ' + user.idToken } : {},
+    });
   for (const user of [undefined, b]) {
     const data = {
       fields: {
@@ -69,7 +72,10 @@ async function rules() {
   const guest = await guestResponse.json();
   const attempt = await fetch(base.replace(a.localId, guest.localId) + 'logs/post', {
     method: 'PATCH',
-    headers: { Authorization: 'Bearer ' + guest.idToken, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: 'Bearer ' + guest.idToken,
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify({
       fields: {
         id: { stringValue: 'post' },
@@ -104,7 +110,7 @@ async function run() {
     assert.equal(await p.locator('#page,.tile,#quick,#timeline').count(), 0);
     await p.goto(app);
     await login(p, account, true);
-    await p.getByText('Start fresh').click();
+    await p.getByRole('button', { name: 'Start fresh', exact: true }).click();
     await p.click('button[aria-label="Log Walk"]');
     await p.waitForSelector('.entry');
     await p.click('[aria-label="New memory"]');
@@ -126,7 +132,7 @@ async function run() {
     await p.waitForSelector('.welcome');
     assert.equal(await p.locator('.photo-note').count(), 0);
     await login(p, second, true);
-    await p.getByText('Start fresh').click();
+    await p.getByRole('button', { name: 'Start fresh', exact: true }).click();
     await p.waitForSelector('.sync');
     assert.equal(await p.locator('.entry,.note').count(), 0);
     await rules();

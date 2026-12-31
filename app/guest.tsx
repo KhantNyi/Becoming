@@ -5,7 +5,7 @@ import { sampleGrowth, speciesList } from '../lib/guest';
 import { plantGrowth, plants, plantSteps } from '../lib/model';
 import { Plant } from './illustrations';
 import { useBecoming } from './state';
-import { Garden, Milestone } from './tree';
+import { useGarden, Milestone } from './tree';
 import { Icon } from './ui';
 
 export function GuestBar({ exit }: { exit: () => void }) {
@@ -28,6 +28,7 @@ export function GuestBar({ exit }: { exit: () => void }) {
 
 function GrowthPreview() {
   const { db, save, modal, close, busy, tell } = useBecoming();
+  const visit = useGarden();
   const [species, select] = useState(plantGrowth(db).species);
   const [stage, setStage] = useState(plantSteps.length - 1);
   const drops = plantSteps[stage];
@@ -43,7 +44,7 @@ function GrowthPreview() {
           ? 0
           : drops;
     if (!(await save(sampleGrowth(db, species, amount, full)))) return;
-    if (full) modal('My garden', <Garden />);
+    if (full) visit();
     else if (mode === 'play') {
       modal(
         finished ? 'Fully grown' : 'New growth',
