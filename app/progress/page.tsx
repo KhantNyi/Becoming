@@ -1,4 +1,5 @@
 'use client';
+import { SessionStats } from '../sessions/stats';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useBecoming } from '../state';
@@ -32,6 +33,7 @@ export default function Progress() {
         <GardenButton />
       </Heading>
       <Weekly />
+      <SessionStats />
       <select id="stats" aria-label="Tracker" value={t.id} onChange={(e) => choose(e.target.value)}>
         {db.trackers.map((a) => (
           <option key={a.id} value={a.id}>

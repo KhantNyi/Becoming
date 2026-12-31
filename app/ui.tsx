@@ -30,6 +30,9 @@ const paths = {
   arrow: 'M9 5l7 7-7 7',
   back: 'M15 5l-7 7 7 7',
   clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  play: 'M7 4l12 8-12 8z',
+  stop: 'M6 6h12v12H6z',
+  sound: 'M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4',
   pause: 'M8 5v14M16 5v14',
   trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
 };

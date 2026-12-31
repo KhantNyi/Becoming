@@ -1,4 +1,5 @@
 'use client';
+import { Start } from '../sessions/controls';
 import { useRouter } from 'next/navigation';
 import {
   type Tracker,
@@ -86,6 +87,7 @@ function GoalCard({ t }: { t: Tracker }) {
             </div>
           )}
         </div>
+        <Start t={t} />
         {t.paused ? (
           <Pause t={t} />
         ) : (

@@ -17,6 +17,7 @@ import {
   fmt,
   shift,
   count,
+  type TimerConfig,
   type Tracker,
   type Log,
   type Period,
@@ -26,6 +27,8 @@ import { useBecoming } from './state';
 import { MeasurementFields, AmountField } from './measure';
 import { Heading, Icon } from './ui';
 import { Illustration, IllustrationPicker, GoalPicture } from './illustrations';
+import { Start, TimerSettings } from './sessions/controls';
+import { sessionLabel, isTime, isDistance } from '../lib/sessions';
 
 export function Add() {
   const { modal } = useBecoming();
@@ -78,10 +81,25 @@ function Picker() {
   );
 }
 export function Editor({ t }: { t: Tracker }) {
-  const { db, save, close, tell, modal, busy } = useBecoming();
+  const { db, save, close, tell, modal, busy, startTimer } = useBecoming();
   const [period, setPeriod] = useState(t.period),
     [reminder, setReminder] = useState(!!t.reminder);
   const [icon, choose] = useState(t.icon);
+  if (db.timer?.tracker === t.id)
+    return (
+      <>
+        <p>Finish or discard the session before editing this goal.</p>
+        <button
+          className="primary full"
+          onClick={() => {
+            close();
+            startTimer(t);
+          }}
+        >
+          Open session
+        </button>
+      </>
+    );
   const existing = db.trackers.some((item) => item.id === t.id);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -93,6 +111,10 @@ export function Editor({ t }: { t: Tracker }) {
       name,
       period,
       icon,
+      timer: {
+        mode: String(f.get('timer')) as TimerConfig['mode'],
+        minutes: Number(f.get('minutes') || t.timer?.minutes || 25),
+      },
       unit: String(f.get('unit') === 'custom' ? f.get('customUnit') : f.get('unit') || '').trim(),
       target: period === 'any' ? 1 : Number(f.get('target')),
       description: String(f.get('description')).trim(),
@@ -149,6 +171,7 @@ export function Editor({ t }: { t: Tracker }) {
         </select>
       </label>
       <MeasurementFields t={t} period={period} />
+      <TimerSettings t={t} />
       <label className="toggle">
         Show on Home
         <input name="pin" type="checkbox" defaultChecked={t.pinned} />
@@ -290,6 +313,7 @@ export function Pause({ t }: { t: Tracker }) {
   return (
     <button
       data-action="pause"
+      disabled={db.timer?.tracker === t.id}
       className="link"
       onClick={async () => {
         if (
@@ -325,6 +349,7 @@ export function Tile({ t }: { t: Tracker }) {
           <Icon name={done ? 'check' : 'add'} />
         </span>
       </button>
+      <Start t={t} />
     </article>
   );
 }
@@ -345,7 +370,8 @@ export function History({ logs, compact = false }: { logs: Log[]; compact?: bool
               <Illustration icon={t.icon} stage={goalGrowth(db, t).stage} />
               <span className="fill">
                 <strong>{t.name}</strong>
-                {l.unit && l.amount && (
+                {l.session && <small>{sessionLabel(l.session)}</small>}
+                {l.unit && l.amount && (!l.session || (!isTime(l.unit) && !isDistance(l.unit))) && (
                   <small>
                     {formatAmount(l.amount)} {l.unit}
                   </small>
@@ -382,6 +408,7 @@ export function History({ logs, compact = false }: { logs: Log[]; compact?: bool
 function Entry({ item, t }: { item: Log; t: Tracker }) {
   const { db, save, close, tell, busy } = useBecoming(),
     router = useRouter();
+  const fixed = item.session && (isDistance(item.unit) || isTime(item.unit));
   async function update(memo?: string, amount?: number) {
     if (item.unit && memo !== undefined && !validAmount(amount)) return;
     const logs =
@@ -402,7 +429,7 @@ function Entry({ item, t }: { item: Log; t: Tracker }) {
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        update(String(f.get('memo')).trim(), Number(f.get('amount')));
+        update(String(f.get('memo')).trim(), fixed ? item.amount : Number(f.get('amount')));
       }}
     >
       <div className="entry-scene">
@@ -411,7 +438,8 @@ function Entry({ item, t }: { item: Log; t: Tracker }) {
       <p>
         {fmt(item.day, true)} · {time(item.at)}
       </p>
-      {item.unit && <AmountField unit={item.unit} value={item.amount} />}
+      {item.session && <p>{sessionLabel(item.session)}</p>}
+      {!fixed && item.unit && <AmountField unit={item.unit} value={item.amount} />}
       <textarea
         aria-label="Log note"
         name="memo"

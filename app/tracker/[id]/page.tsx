@@ -1,4 +1,6 @@
 'use client';
+import { SessionStats } from '../../sessions/stats';
+import { Start } from '../../sessions/controls';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
@@ -141,6 +143,7 @@ function Detail({ t, start }: { t: Tracker; start: string }) {
                   {status(db, t, today).done ? 'Log again' : 'Log now'}
                 </button>
               )}
+              <Start t={t} />
               <button data-action="past" className="secondary" onClick={past}>
                 <Icon name="clock" size={17} />
                 Past date
@@ -149,6 +152,7 @@ function Detail({ t, start }: { t: Tracker; start: string }) {
           )}
         </div>
       </section>
+      <SessionStats tracker={t} month={month} />
       <div className="analytics">
         <section className="panel calendar">
           <Heading title={label}>

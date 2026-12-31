@@ -54,6 +54,7 @@ export function cloud(uid: string) {
     const data: Data = {
       firstDay: meta.firstDay,
       prefs: meta.prefs,
+      timer: meta.timer ?? null,
       water: meta.water,
       garden: meta.garden,
       trackers: trackers.docs
@@ -84,6 +85,7 @@ export function cloud(uid: string) {
       const { firstDay, water, prefs } = next;
       tx.set(home, {
         garden: next.garden,
+        timer: next.timer ?? null,
         firstDay,
         water,
         prefs,
@@ -158,7 +160,9 @@ export function cloud(uid: string) {
         notes.push({ ...item, photos });
       }
       const profile = { ...data, garden: restoreGarden(data), notes };
-      const changes = (['trackers', 'logs', 'notes'] as Table[]).flatMap((k) => diff(k, [], profile[k]));
+      const changes = (['trackers', 'logs', 'notes'] as Table[]).flatMap((k) =>
+        diff(k, [], profile[k]),
+      );
       await commit(profile, changes);
       return profile;
     } catch (error) {
@@ -166,13 +170,27 @@ export function cloud(uid: string) {
       throw error;
     }
   }
-  async function save(next: Data) {
-    await commit(next, [
+  async function save(next: Data, memory?: { id: string; images?: Map<string, Blob> }) {
+    const changes: Change[] = [
       ...diff('logs', previous.logs, next.logs),
       ...diff('trackers', previous.trackers, next.trackers),
-    ]);
+    ];
+    if (!memory) return commit(next, changes);
+    // Commit the timer, log, growth and optional memory in the same revision.
+    return commitNote(next, changes, memory.id, memory.images);
   }
-  async function writeNote(id: string, note: Memory | null, images = new Map<string, Blob>()) {
+  async function writeNote(id: string, note: Memory | null, images?: Map<string, Blob>) {
+    const notes = previous.notes.filter((n) => n.id !== id);
+    if (note) notes.unshift(note);
+    return commitNote({ ...previous, notes }, [], id, images);
+  }
+  async function commitNote(
+    next: Data,
+    changes: Change[],
+    id: string,
+    images = new Map<string, Blob>(),
+  ) {
+    const note = next.notes.find((n) => n.id === id) ?? null;
     const old = previous.notes.find((n) => n.id === id);
     const uploaded: string[] = [];
     try {
@@ -182,9 +200,7 @@ export function cloud(uid: string) {
           uploaded.push(key);
         }
       }
-      const notes = previous.notes.filter((n) => n.id !== id);
-      if (note) notes.unshift(note);
-      await commit({ ...previous, notes }, [{ table: 'notes', id, value: note }]);
+      await commit(next, [...changes, { table: 'notes', id, value: note }]);
     } catch (error) {
       await cleanup(uploaded);
       throw error;

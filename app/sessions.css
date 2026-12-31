@@ -1,0 +1,369 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+}
+.tile-main {
+  flex: 1;
+  height: auto;
+}
+.start-timer {
+  border-radius: 30px;
+  background: var(--control, #f1f4eb);
+  color: var(--green, #365530);
+  min-height: 44px;
+  padding: 8px 16px;
+  font-weight: 600;
+  gap: 5px;
+}
+.start-timer[aria-label^='Start '] svg {
+  fill: currentColor;
+}
+.tile .start-timer {
+  margin: 0 12px 12px;
+  font-size: 15px;
+  min-height: 38px;
+}
+.goal-actions:has(.start-timer) {
+  gap: 8px;
+}
+.goal-controls .row {
+  flex-wrap: wrap;
+}
+.goal-controls .row:has(.start-timer) button {
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+body:has(.mini-timer) {
+  --player-offset: 20px;
+}
+body:has(.mini-timer) .shell {
+  padding-bottom: calc(var(--player-offset) + 96px);
+}
+body:has(.mini-timer) #toast {
+  bottom: calc(var(--player-offset) + 88px);
+}
+.mini-timer {
+  position: fixed;
+  z-index: 9;
+  bottom: var(--player-offset);
+  left: 50%;
+  translate: -50% 0;
+  width: min(93%, 460px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px 9px 8px;
+  border-radius: 32px;
+  background: var(--surface, white);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 6px 32px #13241621,
+    0 2px 4px #1021200a;
+  animation: pop 0.22s ease-out;
+}
+.expand-timer {
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+.expand-timer strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  text-align: left;
+  font-size: 16px;
+}
+.expand-timer .illustration {
+  width: 47px;
+}
+.expand-timer > span:last-child {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+  line-height: 1.2;
+}
+.expand-timer small {
+  font-size: 12px;
+}
+.mini-timer .circle,
+.session-head .circle {
+  width: 44px;
+  height: 44px;
+  background: var(--control, #f4f4f2);
+}
+.mini-timer .timer-stop {
+  background: #e55829;
+  color: white;
+}
+.timer-stop svg,
+.timer-controls .primary svg {
+  fill: currentColor;
+}
+dialog.session-screen {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  margin: 0;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse 55% 40% at 50% 32%, var(--control, #eff5e9), transparent),
+    var(--surface, #fff);
+}
+.session-wrap {
+  width: min(92%, 500px);
+  margin: auto;
+  padding: calc(16px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.session-head {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+}
+.session-head h2 {
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+.session-head .circle[aria-pressed='true'] {
+  background: var(--dark);
+  color: white;
+}
+.session-main,
+.timer-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  width: 100%;
+  justify-content: center;
+}
+.timer-stage > .illustration {
+  width: min(70vw, clamp(145px, 31dvh, 280px));
+}
+.timer-digits {
+  font-size: clamp(52px, 19vw, 94px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.14;
+  font-weight: 550;
+  letter-spacing: -0.075em;
+  margin: 0.1em 0;
+}
+.timer-digits.long {
+  font-size: clamp(42px, 16vw, 78px);
+}
+.timer-state {
+  color: var(--green, #436435);
+  font-size: 18px;
+  margin: 5px 0 10px;
+  font-weight: 540;
+  text-align: center;
+}
+.timer-controls {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: clamp(18px, 5dvh, 52px) 0 16px;
+}
+.timer-controls button {
+  border-radius: 36px;
+  min-height: 58px;
+  font-size: 18px;
+}
+.timer-stage .plant-art {
+  width: clamp(65px, 13dvh, 125px);
+  transform-origin: 50% 92%;
+}
+.timer-stage.running .plant-art {
+  animation: sway 4s ease-in-out infinite alternate;
+}
+.timer-stage.running .illustration {
+  animation: breathe 4s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+@keyframes breathe {
+  to {
+    translate: 0 -6px;
+    scale: 1.025;
+  }
+}
+.session-main .discard {
+  color: var(--soft);
+  font-size: 15px;
+  min-height: 42px;
+}
+.timer-discard {
+  margin: auto;
+  text-align: center;
+}
+.session-review {
+  width: 100%;
+  padding: 8px 6px;
+}
+.session-review > .illustration {
+  width: clamp(86px, 14dvh, 135px);
+  margin: auto;
+}
+.session-review textarea {
+  min-height: 74px;
+  height: 78px;
+  margin-top: 6px;
+}
+.session-review small {
+  font-size: 14px;
+}
+.session-review legend {
+  font-weight: 530;
+}
+.timer-fields {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+}
+.timer-fields label {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+.timer-fields input,
+.timer-fields select {
+  margin: 0;
+  min-width: 0;
+}
+.timer-fields select {
+  width: 90px;
+}
+.timer-drop {
+  margin: 18px 0 0;
+  color: var(--green, #365530);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.session-stats {
+  margin: 20px 0;
+}
+.session-line,
+.session-range,
+.session-bars {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.session-range {
+  background: var(--control, #f3f4f4);
+  border-radius: 24px;
+  gap: 0;
+  padding: 3px;
+}
+.session-range button {
+  font-size: 14px;
+  padding: 8px 12px;
+  border-radius: 24px;
+}
+.session-range [aria-pressed='true'] {
+  background: var(--dark);
+  color: white;
+}
+.session-total {
+  margin-top: 10px;
+}
+.session-total strong {
+  font-size: 30px;
+}
+.session-bars {
+  margin: 16px 0 4px;
+  align-items: end;
+  gap: 1px;
+}
+.session-bars div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: clamp(11px, 3vw, 14px);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.session-bars i {
+  width: min(60%, 48px);
+  border-radius: 8px;
+  background: var(--line);
+  animation: rise 0.35s;
+  transform-origin: bottom;
+}
+.session-bars [data-filled='true'] {
+  background: var(--hot);
+}
+.session-breakdown {
+  margin-top: 16px;
+}
+.session-breakdown .session-line {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.session-breakdown span {
+  text-align: right;
+}
+.session-summary {
+  margin-top: 6px;
+  color: var(--green, #406332);
+  font-weight: 550;
+}
+@media (max-width: 760px) {
+  body:has(.mini-timer) {
+    --player-offset: calc(88px + env(safe-area-inset-bottom));
+  }
+  .goal-controls .row:has(.start-timer) {
+    gap: 6px;
+  }
+  .goal-controls .row:has(.start-timer) button {
+    padding-inline: 7px;
+    font-size: 14px;
+    gap: 4px;
+  }
+}
+@media (max-width: 390px) {
+  .goal-actions .start-timer {
+    width: 44px;
+    font-size: 0;
+    gap: 0;
+  }
+  .session-range button {
+    padding: 8px;
+  }
+  .goal-controls .row:has(.start-timer) button {
+    padding-inline: 4px;
+  }
+  .session-stats h2 {
+    font-size: 18px;
+  }
+}
+
+/* Suppress the light, neutral paper shadow around the walking path in night mode. */
+[data-theme='night'] :is(.session-screen, .mini-timer) .illustration[data-icon='2'][data-stage='0'] .frame {
+  filter: url(#path-art);
+}

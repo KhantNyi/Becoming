@@ -1,4 +1,5 @@
 'use client';
+import { SessionSummary } from './sessions/stats';
 import { useState } from 'react';
 import {
   fmt,
@@ -94,12 +95,18 @@ export function Weekly() {
         <div>
           <h3>{offset ? 'Week in review' : 'This week'}</h3>
           <small>{period}</small>
+          {logs.some((l) => l.session) && <SessionSummary logs={logs} />}
         </div>
         <div className="row">
           <button className="circle" aria-label="Previous week" onClick={() => change(-1)}>
             <Icon name="back" size={16} />
           </button>
-          <button className="circle" aria-label="Next week" disabled={!offset} onClick={() => change(1)}>
+          <button
+            className="circle"
+            aria-label="Next week"
+            disabled={!offset}
+            onClick={() => change(1)}
+          >
             <Icon name="arrow" size={16} />
           </button>
         </div>

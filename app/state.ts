@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import type { Data, Repository, Memory, Tracker } from '../lib/model';
+import type { Data, Repository, Memory, Tracker, TimedSession } from '../lib/model';
 export type Session = { data: Data; repo: Repository; email: string | null; uid: string | null };
 export type State = {
   db: Data;
@@ -11,7 +11,15 @@ export type State = {
   email: string | null;
   save: (data: Data) => Promise<boolean>;
   note: (id: string, value: Memory | null, files?: Map<string, Blob>) => Promise<boolean>;
-  log: (t: Tracker, at?: Date, memo?: string, amount?: number) => Promise<boolean>;
+  startTimer: (t: Tracker) => void;
+  showTimer: (visible: boolean) => void;
+  log: (
+    t: Tracker,
+    at?: Date,
+    memo?: string,
+    amount?: number,
+    timed?: { session: TimedSession; photo?: File },
+  ) => Promise<boolean>;
   modal: (title: string, body: ReactNode) => void;
   close: () => void;
   tell: (message: string, undo?: () => void) => void;

@@ -86,7 +86,13 @@ export function guestSession() {
     async load() {
       return current;
     },
-    async save(next) {
+    async save(next, memory) {
+      if (memory)
+        await repo.writeNote(
+          memory.id,
+          next.notes.find((n) => n.id === memory.id) ?? null,
+          memory.images,
+        );
       current = next;
     },
     async photo(key) {

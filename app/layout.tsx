@@ -9,6 +9,7 @@ import './shelf.css';
 import './theme.css';
 import './personal.css';
 import './vision.css';
+import './sessions.css';
 export const metadata: Metadata = {
   title: 'Becoming',
   appleWebApp: { capable: true, title: 'Becoming', statusBarStyle: 'default' },
@@ -37,6 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <defs>
             <filter id="paper" colorInterpolationFilters="sRGB">
               <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -4 -4 -4 11.7 0" />
+            </filter>
+            <filter id="path-art" colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 9 -9 -0.8 0" />
             </filter>
           </defs>
         </svg>

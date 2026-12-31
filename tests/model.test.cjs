@@ -315,3 +315,45 @@ test('vision cards keep their photos, order and privacy until achieved', () => {
   assert.deepEqual(gardenMemories(db, 0, '2025-01-03').notes, [saved]);
   assert.deepEqual(weeklyReview(db, '2025-01-03').notes, [saved]);
 });
+
+const { clock, digits, amountFor, totals, timerConfig, distanceGoal } = require('../lib/sessions.ts');
+test('clocks recover wall time, clamp countdowns and exclude every focus break', () => {
+  const timer = { since: 4000, elapsed: 12000, minutes: 25, mode: 'stopwatch' };
+  assert.equal(clock(timer, 5500).seconds, 13);
+  assert.equal(clock({ ...timer, since: null }, 99999999).seconds, 12);
+  assert.equal(digits(3723), '01:02:03');
+  const fixed = { ...timer, since: 0, elapsed: 0, mode: 'countdown' };
+  assert.deepEqual(clock(fixed, 2e6), { seconds: 1500, display: 0, done: true, rest: false });
+  const focus = { ...fixed, mode: 'focus' };
+  assert.deepEqual(clock(focus, 26 * 60000), { seconds: 1500, display: 240, done: false, rest: true });
+  assert.equal(clock(focus, 61 * 60000).seconds, 3060);
+});
+test('walk and run sessions have optional distance, one drop and no double counting', () => {
+  const db = initial(),
+    walk = db.trackers[2],
+    run = tracker(16);
+  for (const goal of [walk, run]) {
+    assert.equal(timerConfig(goal).mode, 'stopwatch');
+    assert(distanceGoal(goal));
+  }
+  assert.equal(timerConfig(db.trackers[1]).mode, 'off');
+  walk.unit = 'km';
+  const timed = { seconds: 900, mode: 'stopwatch' };
+  assert.equal(amountFor('km', timed), undefined);
+  assert.equal(amountFor('min', timed), 15);
+  assert.equal(amountFor('hr', timed), 0.25);
+  assert.equal(createLog(db, walk, new Date(), '', undefined, { ...timed, seconds: 0 }), undefined);
+  assert.equal(
+    createLog(db, walk, new Date(), '', undefined, { ...timed, distance: -3, distanceUnit: 'mi' }),
+    undefined,
+  );
+  createLog(db, walk, new Date(), '', undefined, timed);
+  assert.equal(status(db, walk).n, 0);
+  const withMiles = { ...timed, seconds: 1800, distance: 1, distanceUnit: 'mi' };
+  createLog(db, walk, new Date(), '', amountFor('km', withMiles), withMiles);
+  createLog(db, walk, new Date(), '', 2);
+  assert.equal(db.logs.length, 3);
+  assert.equal(require('../lib/model.ts').plantGrowth(db).total, 3);
+  assert.equal(status(db, walk).n, 3.609);
+  assert.deepEqual(totals(db.logs), { count: 2, seconds: 2700, average: 1350, km: 2 + 1.609344 });
+});

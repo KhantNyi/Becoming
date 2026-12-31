@@ -1,4 +1,5 @@
 'use client';
+import { SessionSummary } from '../sessions/stats';
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -210,6 +211,7 @@ function Details({ item }: { item: Vision }) {
           <Icon name="arrow" size={15} />
         </button>
       )}
+      {goal && <SessionSummary logs={db.logs.filter((l) => l.tracker === goal.id)} />}
       <div className="vision-tools">
         <button
           className="link"

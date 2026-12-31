@@ -1,5 +1,22 @@
 export type Period = 'day' | 'week' | 'month' | 'any';
+export type TimerMode = 'stopwatch' | 'countdown' | 'focus';
+export type TimerConfig = { mode: TimerMode | 'off'; minutes: number };
+export type RunningTimer = {
+  tracker: string;
+  mode: TimerMode;
+  minutes: number;
+  since: number | null;
+  elapsed: number;
+  reviewing: boolean;
+};
+export type TimedSession = {
+  seconds: number;
+  mode: TimerMode;
+  distance?: number;
+  distanceUnit?: 'km' | 'mi';
+};
 export type Tracker = {
+  timer?: TimerConfig;
   id: string;
   name: string;
   description?: string;
@@ -15,6 +32,7 @@ export type Tracker = {
   dismissed?: string;
 };
 export type Log = {
+  session?: TimedSession;
   id: string;
   tracker: string;
   day: string;
@@ -55,6 +73,7 @@ export type Preferences = {
   intention?: string;
 };
 export type Data = {
+  timer?: RunningTimer | null;
   firstDay: string;
   trackers: Tracker[];
   logs: Log[];
@@ -65,7 +84,7 @@ export type Data = {
 };
 export interface Repository {
   load(): Promise<Data>;
-  save(data: Data): Promise<void>;
+  save(data: Data, memory?: { id: string; images?: Map<string, Blob> }): Promise<void>;
   writeNote(id: string, note: Memory | null, images?: Map<string, Blob>): Promise<void>;
   photo(key: string): Promise<Blob | undefined>;
 }
@@ -154,10 +173,25 @@ export function status(db: Data, t: Tracker, today = day()) {
   const n = sumFor(db.logs, t, start(today, t.period), today);
   return { n, done: t.period !== 'any' && n >= t.target };
 }
-export function createLog(db: Data, t: Tracker, when = new Date(), memo = '', amount?: number) {
+export function createLog(
+  db: Data,
+  t: Tracker,
+  when = new Date(),
+  memo = '',
+  amount?: number,
+  session?: TimedSession,
+) {
   const key = day(when);
   if (t.paused || !Number.isFinite(+when) || key > day()) return;
-  if (t.unit && !validAmount(amount)) return;
+  if (session && (!Number.isSafeInteger(session.seconds) || session.seconds < 1)) return;
+  if (
+    session &&
+    (session.distance !== undefined || session.distanceUnit !== undefined) &&
+    (!validAmount(session.distance) || (session.distanceUnit !== 'km' && session.distanceUnit !== 'mi'))
+  )
+    return;
+  const noDistance = session && (t.unit === 'km' || t.unit === 'mi') && amount === undefined;
+  if (t.unit && !noDistance && !validAmount(amount)) return;
   if (onceDaily(t) && count(db, t.id, key, key)) return;
   const entry = {
     id: uid(),
@@ -166,7 +200,8 @@ export function createLog(db: Data, t: Tracker, when = new Date(), memo = '', am
     day: key,
     at: +when,
     memo,
-    ...(t.unit ? { unit: t.unit, amount } : {}),
+    ...(t.unit && !noDistance ? { unit: t.unit, amount } : {}),
+    ...(session ? { session } : {}),
   };
   db.logs.unshift(entry);
   db.logs.sort((a, b) => b.at - a.at);
