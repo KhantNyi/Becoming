@@ -4,23 +4,24 @@ import { usePathname, useRouter } from 'next/navigation';
 import { onAuthStateChanged } from 'firebase/auth';
 import { configured, demo, firebase } from '../lib/firebase';
 import { cloud } from '../lib/cloud';
-import { local } from '../lib/local';
+import { guestSession } from '../lib/guest';
+import { GuestBar } from './guest';
+import { ThemeButton } from './theme';
 import {
   day,
   createLog,
   goalGrowth,
   plantGrowth,
-  plantNames,
   illustrations,
   type Data,
   type Tracker,
   type Memory,
 } from '../lib/model';
 import { Context, type Session } from './state';
-import { Account, Setup, logout } from './account';
+import { Account, SignIn, Setup, logout } from './account';
 import { Art, Icon } from './ui';
 import { Customize } from './trackers';
-import { Watering } from './tree';
+import { Watering, Milestone } from './tree';
 
 const pages = { Home: '/', Goals: '/goals', Notes: '/notes', Progress: '/progress' } as const;
 type Page = keyof typeof pages;
@@ -28,7 +29,8 @@ type Moment = { icon: number; logId?: string; tracker?: string };
 type Pending = { uid: string; email: string };
 
 export function BeApp({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session>(),
+  const router = useRouter();
+  const [session, setSession] = useState<Session | null>(),
     [setup, setSetup] = useState<Pending>(),
     [error, setError] = useState('');
   useEffect(() => {
@@ -48,8 +50,7 @@ export function BeApp({ children }: { children: ReactNode }) {
           const data = await repo.load();
           if (ticket === attempt) setSession({ ...user, data, repo });
         } else {
-          const data = await local.load();
-          if (ticket === attempt) setSession({ repo: local, data });
+          setSession(null);
         }
       } catch (e) {
         if (ticket === attempt) setError(e instanceof Error ? e.message : 'Could not open your data.');
@@ -62,7 +63,7 @@ export function BeApp({ children }: { children: ReactNode }) {
       };
     }
     const stop = onAuthStateChanged(firebase().auth, (user) =>
-      load(user ? { uid: user.uid, email: user.email || user.uid } : null),
+      load(user?.email && !user.isAnonymous ? { uid: user.uid, email: user.email } : null),
     );
     return () => {
       attempt++;
@@ -84,9 +85,25 @@ export function BeApp({ children }: { children: ReactNode }) {
         )}
       </main>
     );
+  if (session === null)
+    return (
+      <SignIn
+        onGuest={() => {
+          router.replace('/');
+          setSession(guestSession());
+        }}
+      />
+    );
   if (session)
     return (
-      <Dashboard key={session.uid || 'local'} session={session}>
+      <Dashboard
+        key={session.uid ?? 'guest'}
+        session={session}
+        exitGuest={() => {
+          router.replace('/');
+          setSession(null);
+        }}
+      >
         {children}
       </Dashboard>
     );
@@ -99,7 +116,15 @@ export function BeApp({ children }: { children: ReactNode }) {
   );
 }
 
-function Dashboard({ children, session }: { children: ReactNode; session: Session }) {
+function Dashboard({
+  children,
+  session,
+  exitGuest,
+}: {
+  children: ReactNode;
+  session: Session;
+  exitGuest: () => void;
+}) {
   const { repo, email } = session;
   const [db, setDb] = useState(session.data),
     [today, setToday] = useState(day);
@@ -144,6 +169,7 @@ function Dashboard({ children, session }: { children: ReactNode; session: Sessio
   }, [notice]);
   useEffect(() => {
     document.body.classList.toggle('quiet', !db.prefs.motion);
+    return () => document.body.classList.remove('quiet');
   }, [db.prefs.motion]);
   async function persist(next: Data, write: () => Promise<void>) {
     if (locked.current) return false;
@@ -176,34 +202,50 @@ function Dashboard({ children, session }: { children: ReactNode; session: Sessio
     const next = { ...db, logs: [...db.logs] };
     const entry = createLog(next, t, at, memo);
     if (!entry) return false;
-    if (!(await save(next))) return false;
-    close();
     const goal = goalGrowth(next, t),
       plant = plantGrowth(next);
+    const advanced = plant.stage > plantGrowth(db).stage;
+    if (advanced && plant.mature) {
+      next.garden = db.garden.map((record, i) =>
+        i === db.garden.length - 1 ? { ...record, completed: day() } : record,
+      );
+    }
+    if (!(await save(next))) return false;
+    close();
     if (db.prefs.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setScene({ icon: t.icon, tracker: t.id, logId: entry.id });
     }
-    const detail =
-      plant.stage !== plantGrowth(db).stage
-        ? 'New growth · ' + plantNames[plant.stage]
-        : goal.stage !== goalGrowth(db, t).stage
-          ? 'Unlocked · ' + illustrations[t.icon][goal.stage + 1]
-          : 'Plant watered · +1 drop';
-    setNotice({
-      message: t.name + ' logged',
-      detail,
-      drop: entry.id,
-      undo: () => {
-        setScene(undefined);
-        save(db);
-      },
-    });
+    const unlocked =
+      goal.stage > goalGrowth(db, t).stage ? illustrations[t.icon][goal.stage + 1] : undefined;
+    const undo = async () => {
+      setScene(undefined);
+      if (await save(db)) close();
+    };
+    if (advanced) {
+      setNotice(undefined);
+      setPopup({
+        title: plant.mature ? 'Fully grown' : 'New growth',
+        body: <Milestone goal={t.name} unlocked={unlocked} undo={undo} />,
+      });
+    } else {
+      setNotice({
+        message: t.name + ' logged',
+        detail: unlocked
+          ? 'Unlocked · ' + unlocked
+          : plant.mature
+            ? '+1 drop for your next plant'
+            : 'Plant watered · +1 drop',
+        drop: entry.id,
+        undo,
+      });
+    }
     return true;
   }
   function go(page: Page) {
     router.push(pages[page]);
   }
   const dismiss = useCallback(() => setScene(undefined), []);
+  const plant = plantGrowth(db);
   return (
     <Context.Provider
       value={{
@@ -247,6 +289,7 @@ function Dashboard({ children, session }: { children: ReactNode; session: Sessio
             ))}
           </nav>
           <div className="header-tools">
+            <ThemeButton />
             <button
               id="custom"
               data-action="custom"
@@ -259,17 +302,19 @@ function Dashboard({ children, session }: { children: ReactNode; session: Sessio
             <button
               id="account"
               aria-label="Account"
-              title={email || 'Account'}
-              onClick={() => modal('Account', <Account />)}
+              title={email ?? 'Guest mode'}
+              onClick={() => modal('Account', <Account exitGuest={exitGuest} />)}
             >
               {email ? email[0].toUpperCase() : <Icon name="account" />}
             </button>
           </div>
         </header>
-        {email && (
+        {email ? (
           <div className="sync">
             {demo ? 'Firebase emulator' : 'Firebase'} · {email} {busy ? ' · Saving…' : ''}
           </div>
+        ) : (
+          <GuestBar exit={exitGuest} />
         )}
         {error && !popup && (
           <aside id="warning" role="alert">
@@ -292,7 +337,12 @@ function Dashboard({ children, session }: { children: ReactNode; session: Sessio
         <div id="toast" className={notice.drop ? 'log-toast' : ''} role="status">
           {notice.drop ? (
             <>
-              <Watering key={notice.drop} stage={plantGrowth(db).stage} active={!!scene?.logId} />
+              <Watering
+                key={notice.drop}
+                stage={plant.stage}
+                species={plant.species}
+                active={!!scene?.logId}
+              />
               <span>
                 {notice.message}
                 <small>{notice.detail}</small>
@@ -322,6 +372,7 @@ function Sheet({ title, close, children }: { title: string; close: () => void; c
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current!;
+    el.scrollTop = 0;
     el.showModal();
     return () => el.close();
   }, []);

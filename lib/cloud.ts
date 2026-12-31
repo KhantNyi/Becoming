@@ -9,7 +9,7 @@ import {
 } from 'firebase/firestore';
 import type { Data, Log, Tracker, Memory, Repository } from './model';
 import { firebase } from './firebase';
-import { uid as newId } from './model';
+import { uid as newId, restoreGarden } from './model';
 
 type RecordType = Log | Tracker | Memory;
 type Table = 'logs' | 'notes' | 'trackers';
@@ -33,7 +33,8 @@ export function cloud(uid: string) {
   let revision = 0,
     previous: Data;
   function check() {
-    if (auth.currentUser?.uid !== uid) throw Error('The signed-in account changed.');
+    if (auth.currentUser?.uid !== uid || auth.currentUser.isAnonymous || !auth.currentUser.email)
+      throw Error('The signed-in account changed.');
   }
   async function exists() {
     check();
@@ -54,6 +55,7 @@ export function cloud(uid: string) {
       firstDay: meta.firstDay,
       prefs: meta.prefs,
       water: meta.water,
+      garden: meta.garden,
       trackers: trackers.docs
         .map((d) => d.data() as Tracker)
         .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)),
@@ -62,6 +64,7 @@ export function cloud(uid: string) {
         .map((d) => d.data() as Memory)
         .sort((a, b) => b.day.localeCompare(a.day) || (b.createdAt || 0) - (a.createdAt || 0)),
     };
+    data.garden = restoreGarden(data);
     revision = meta.revision;
     previous = data;
     return data;
@@ -80,6 +83,7 @@ export function cloud(uid: string) {
       }
       const { firstDay, water, prefs } = next;
       tx.set(home, {
+        garden: next.garden,
         firstDay,
         water,
         prefs,
@@ -153,7 +157,7 @@ export function cloud(uid: string) {
         }
         notes.push({ ...item, photos });
       }
-      const profile = { ...data, notes };
+      const profile = { ...data, garden: restoreGarden(data), notes };
       const changes = (['trackers', 'logs', 'notes'] as Table[]).flatMap((k) => diff(k, [], profile[k]));
       await commit(profile, changes);
       return profile;

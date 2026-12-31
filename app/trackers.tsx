@@ -274,7 +274,7 @@ export function Customize() {
       <button className="primary full" onClick={close}>
         Done
       </button>
-      <p className="help">{email ? 'Signed in as ' + email : 'Stored on this device.'}</p>
+      <p className="help">{email ? 'Signed in as '+email : 'Guest changes last until exit or refresh.'}</p>
     </>
   );
 }

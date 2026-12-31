@@ -1,0 +1,241 @@
+.welcome {
+  min-height: 100svh;
+  padding: 20px 5% 50px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: radial-gradient(ellipse at 25% 50%, #eef3e5, transparent 58%);
+}
+.welcome-head,
+.welcome-head .brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.welcome-head {
+  justify-content: space-between;
+}
+.welcome-card {
+  width: min(920px, 100%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  border-radius: 32px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 80px #1b32100a;
+}
+.welcome .account {
+  padding: clamp(26px, 4vw, 54px);
+}
+.welcome-picture {
+  background: linear-gradient(145deg, #f4f7ee, #e2ebd5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 0;
+  gap: 18px;
+}
+.welcome-picture .plant-art {
+  width: min(85%, 320px);
+}
+.welcome-picture p {
+  font-size: 18px;
+  font-weight: 520;
+  color: #425730;
+}
+.welcome .primary {
+  margin-top: 20px;
+  min-height: 49px;
+}
+.welcome .error {
+  margin-top: 8px;
+}
+.welcome h1 {
+  font-size: clamp(29px, 3vw, 36px);
+  margin: 0;
+}
+.welcome .account label {
+  font-size: 15px;
+}
+@media (max-width: 700px) {
+  .welcome {
+    padding: 14px 4% 28px;
+    gap: 20px;
+  }
+  .welcome-card {
+    max-width: 410px;
+    grid-template-columns: 1fr;
+    border-radius: 24px;
+  }
+  .welcome-picture {
+    padding: 10px;
+  }
+  .welcome-picture .plant-art {
+    width: clamp(105px, 18svh, 170px);
+  }
+  .welcome-picture p {
+    display: none;
+  }
+  .welcome .account {
+    padding: 22px 22px 14px;
+  }
+}
+@media (max-width: 1060px) {
+  #custom span {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .brand {
+    font-size: 22px;
+    gap: 5px;
+  }
+  .header-tools {
+    gap: 4px;
+  }
+  header {
+    padding-inline: 0;
+    gap: 4px;
+  }
+  #account,
+  .theme-toggle,
+  #custom {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 6px;
+  }
+}
+.plant-kicker {
+  display: block;
+  font-size: 14px;
+  font-weight: 580;
+  margin: 10px 0 5px;
+  color: #557542;
+}
+.milestone {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.milestone .full {
+  margin-top: 10px;
+}
+.milestone p {
+  margin-top: 10px;
+}
+.bloom {
+  position: relative;
+  background: radial-gradient(closest-side, #ebf5cf, transparent);
+  width: min(80%, 31dvh, 270px);
+  aspect-ratio: 1;
+  margin: auto;
+}
+.bloom .plant-art {
+  animation: sprout 1s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  transform-origin: 50% 94%;
+  mix-blend-mode: multiply;
+}
+.bloom .glints i {
+  animation-duration: 1.15s;
+}
+.bloom .glints i:nth-child(3) {
+  left: 84%;
+  background: #f7c64b;
+}
+@keyframes sprout {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.08) rotate(2deg);
+  }
+  80% {
+    transform: scale(0.97) rotate(-1deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.garden-current {
+  width: 100%;
+  padding: 10px;
+  gap: 15px;
+  background: #f4f7ee;
+  border-radius: 18px;
+}
+.garden-current .plant-art {
+  width: 23%;
+  mix-blend-mode: multiply;
+}
+.garden-current progress {
+  display: block;
+  width: 90%;
+  height: 8px;
+  margin-top: 10px;
+  accent-color: #6f924a;
+}
+.garden h3 {
+  margin: 15px 0 5px;
+}
+.shelf,
+.seed-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.shelf {
+  background: linear-gradient(#f7f9f1, #eff2e5);
+  border-radius: 18px;
+  padding: 14px 9px;
+  margin: 12px 0 24px;
+}
+.shelf figure {
+  margin: 0;
+  text-align: center;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+.shelf .plant-art {
+  margin: auto;
+  max-width: 142px;
+  mix-blend-mode: multiply;
+}
+.shelf figcaption {
+  border-top: 5px solid #c89f71;
+  padding-top: 8px;
+  box-shadow: inset 0 8px 8px -8px #43352255;
+}
+.shelf small {
+  font-size: 12px;
+}
+.shelf:has(figure:only-child) {
+  grid-template-columns: 1fr;
+}
+.shelf:has(figure:nth-child(2):last-child),
+.seed-options {
+  grid-template-columns: 1fr 1fr;
+}
+.seed-options button {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  flex-direction: column;
+  padding: 8px;
+}
+.seed-options button[aria-pressed='true'] {
+  border-color: #689451;
+  box-shadow: inset 0 0 0 1px #689451;
+  background: #f4f7ee;
+}
+.seed-options .plant-art {
+  width: min(100%, 134px);
+  mix-blend-mode: multiply;
+}
+.garden .primary:disabled {
+  opacity: 0.55;
+}

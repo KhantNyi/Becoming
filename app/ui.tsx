@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 const paths = {
+  moon: 'M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
   account: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
   camera:
     'M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',

@@ -10,7 +10,7 @@
     "emulators": "npx --yes firebase-tools@16.0.1 emulators:start --project demo-becoming --only auth,firestore",
     "test:firebase": "node tests/firebase.cjs",
     "test": "node --test tests/model.test.cjs",
-    "test:browser": "node tests/browser.cjs http://127.0.0.1:4173 && node tests/memories.cjs && node tests/growth.cjs"
+    "test:browser": "node tests/browser.cjs && node tests/memories.cjs && node tests/growth.cjs && node tests/garden.cjs && node tests/guest.cjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",

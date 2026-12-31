@@ -32,7 +32,7 @@ const model = require('../lib/model.ts');
       quote: '',
     });
     await p.addInitScript((seed) => localStorage.setItem('becoming.v1', JSON.stringify(seed)), seed);
-    await p.goto(process.argv[2] || 'http://127.0.0.1:4173');
+    await require('./records.cjs').signup(p,true);
     const click = (s) => p.locator(s).first().click();
     async function snap(name, width) {
       await p.setViewportSize({ width, height: width < 600 ? 844 : 960 });

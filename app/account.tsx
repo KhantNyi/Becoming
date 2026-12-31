@@ -4,6 +4,8 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } f
 import { firebase, configured, demo } from '../lib/firebase';
 import { local } from '../lib/local';
 import { cloud } from '../lib/cloud';
+import { Plant } from './illustrations';
+import { ThemeButton } from './theme';
 import { initial } from '../lib/model';
 import { useBecoming, type Session } from './state';
 
@@ -38,19 +40,19 @@ export function Setup({
       <h2>Welcome to Becoming</h2>
       <p>{email}</p>
       <p>
-        Start empty or copy your trackers, notes, photos and history from this browser into this{' '}
-        {demo ? 'emulator' : 'Firebase'} account. The local copy stays separate.
+        Start with four ready-made goals, or bring over goals, notes and photos from your previous device
+        profile on this browser.
       </p>
       {error && (
         <p role="alert" className="error">
           {error}
         </p>
       )}
-      <button className="primary full" disabled={loading} onClick={() => start(true)}>
-        Copy device data
-      </button>
-      <button className="secondary full" disabled={loading} onClick={() => start(false)}>
+      <button className="primary full" disabled={loading} onClick={() => start(false)}>
         Start fresh
+      </button>
+      <button className="secondary full" disabled={loading} onClick={() => start(true)}>
+        Copy device data
       </button>
       <button className="link full" disabled={loading} onClick={logout}>
         Sign out
@@ -58,8 +60,20 @@ export function Setup({
     </section>
   );
 }
-export function Account() {
+export function Account({ exitGuest }: { exitGuest: () => void }) {
   const { email, busy } = useBecoming();
+  return (
+    <div className="account">
+      <p>
+        {email ? 'Signed in as ' + email : 'Guest logs, photos and notes disappear on exit or refresh.'}
+      </p>
+      <button className="primary full" onClick={email ? logout : exitGuest} disabled={busy}>
+        {email ? 'Sign out' : 'Exit guest mode'}
+      </button>
+    </div>
+  );
+}
+export function SignIn({ onGuest }: { onGuest: () => void }) {
   const [signup, setSignup] = useState(false),
     [message, setMessage] = useState(''),
     [sending, setSending] = useState(false);
@@ -79,58 +93,76 @@ export function Account() {
       setSending(false);
     }
   }
-  if (!configured)
-    return <p>This device stores your data locally. Configure Firebase to enable sign-in.</p>;
   return (
-    <div className="account">
-      {demo && (
-        <p className="help">
-          Local Firebase test environment. Use test credentials only. Emulator data is temporary.
-        </p>
-      )}
-      {email ? (
-        <>
-          <p>Signed in as {email}</p>
-          <button className="primary full" onClick={logout} disabled={busy}>
-            Sign out
-          </button>
-        </>
-      ) : (
-        <form onSubmit={submit}>
-          <p>You’re using this device’s local profile.</p>
-          <label>
-            Email
-            <input name="email" type="email" autoComplete="email" required />
-          </label>
-          <label>
-            Password
-            <input
-              name="password"
-              type="password"
-              minLength={signup ? 8 : 1}
-              autoComplete={signup ? 'new-password' : 'current-password'}
-              placeholder={signup ? 'At least 8 characters' : ''}
-              required
-            />
-          </label>
-          <p role="alert" className="error">
-            {message}
+    <main className="welcome">
+      <div className="welcome-head">
+        <div className="brand">
+          <img src="/assets/leaf.svg" alt="" />
+          Becoming
+        </div>
+        <ThemeButton />
+      </div>
+      <section className="welcome-card">
+        <div className="welcome-picture">
+          <Plant species="Orange tree" stage={5} />
+          <p>Every log waters your plant.</p>
+        </div>
+        <div className="account">
+          <h1>{signup ? 'Create your account' : 'Welcome back'}</h1>
+          <p className="help">
+            {signup
+              ? 'Keep your goals, notes and garden together.'
+              : 'Sign in to your private dashboard.'}
           </p>
-          <button className="primary full" disabled={sending || busy}>
-            {signup ? 'Create account' : 'Sign in'}
+          {demo && (
+            <p className="help">
+              Local Firebase test environment. Use test credentials only. Emulator data is temporary.
+            </p>
+          )}
+          {!configured ? (
+            <p role="alert" className="error">
+              Sign-in is unavailable. Firebase configuration is missing.
+            </p>
+          ) : (
+            <form onSubmit={submit}>
+              <label>
+                Email
+                <input name="email" type="email" autoComplete="email" required />
+              </label>
+              <label>
+                Password
+                <input
+                  name="password"
+                  type="password"
+                  minLength={signup ? 8 : 1}
+                  autoComplete={signup ? 'new-password' : 'current-password'}
+                  placeholder={signup ? 'At least 8 characters' : ''}
+                  required
+                />
+              </label>
+              <p role="alert" className="error">
+                {message}
+              </p>
+              <button className="primary full" disabled={sending}>
+                {signup ? 'Create account' : 'Sign in'}
+              </button>
+              <button
+                type="button"
+                className="link full"
+                onClick={() => {
+                  setMessage('');
+                  setSignup(!signup);
+                }}
+              >
+                {signup ? 'Use an existing account' : 'Create an account'}
+              </button>
+            </form>
+          )}
+          <button className="secondary full guest-start" disabled={sending} onClick={onGuest}>
+            Try as guest
           </button>
-          <button
-            type="button"
-            className="link full"
-            onClick={() => {
-              setMessage('');
-              setSignup(!signup);
-            }}
-          >
-            {signup ? 'Use an existing account' : 'Create an account'}
-          </button>
-        </form>
-      )}
-    </div>
+        </div>
+      </section>
+    </main>
   );
 }

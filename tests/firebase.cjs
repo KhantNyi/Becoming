@@ -7,7 +7,8 @@ const account = randomUUID() + '@example.test',
 const password = randomUUID();
 
 async function login(page, email, signup) {
-  await page.locator('#account').click();
+  await page.waitForSelector('.welcome');
+  assert.equal(await page.locator('#page,.tile,#quick').count(), 0);
   await page
     .locator('.account')
     .getByText(/Local Firebase test environment/)
@@ -38,6 +39,47 @@ async function rules() {
     '/';
   const request = (url, user, method = 'GET') =>
     fetch(base + url, { method, headers: user ? { Authorization: 'Bearer ' + user.idToken } : {} });
+  for (const user of [undefined, b]) {
+    const data = {
+      fields: {
+        id: { stringValue: 'post' },
+        day: { stringValue: '2024-01-01' },
+        body: { stringValue: 'Private' },
+      },
+    };
+    const r = await fetch(base + 'notes/post', {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(user ? { Authorization: 'Bearer ' + user.idToken } : {}),
+      },
+      body: JSON.stringify(data),
+    });
+    assert.equal(r.status, 403);
+  }
+  const guestResponse = await fetch(
+    'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-becoming',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ returnSecureToken: true }),
+    },
+  );
+  assert.equal(guestResponse.status, 200);
+  const guest = await guestResponse.json();
+  const attempt = await fetch(base.replace(a.localId, guest.localId) + 'logs/post', {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer ' + guest.idToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fields: {
+        id: { stringValue: 'post' },
+        tracker: { stringValue: 'walk' },
+        day: { stringValue: '2024-01-01' },
+        at: { integerValue: '1' },
+      },
+    }),
+  });
+  assert.equal(attempt.status, 403);
   const notes = await (await request('notes', a)).json();
   const key = notes.documents[0].fields.photos.arrayValue.values[0].stringValue;
   for (const url of ['settings/home', 'trackers', 'logs', 'notes', 'photos/' + key + '/chunks/00']) {
@@ -57,7 +99,12 @@ async function run() {
     const p = await browser.newPage({ reducedMotion: 'reduce' });
     p.setDefaultTimeout(18000);
     p.on('pageerror', (err) => console.error(err.message));
+    await p.goto(app + '/notes');
+    await p.waitForSelector('.welcome');
+    assert.equal(await p.locator('#page,.tile,#quick,#timeline').count(), 0);
     await p.goto(app);
+    await login(p, account, true);
+    await p.getByText('Start fresh').click();
     await p.click('button[aria-label="Log Walk"]');
     await p.waitForSelector('.entry');
     await p.click('[aria-label="New memory"]');
@@ -66,8 +113,7 @@ async function run() {
     await p.waitForSelector('#previews img[src]');
     await p.click('#noteForm .primary');
     await p.waitForSelector('.photo-note');
-    await login(p, account, true);
-    await p.getByText('Copy device data').click();
+
     await p.waitForSelector('.sync');
     await p.waitForFunction(() => document.querySelector('.photo-note img')?.naturalWidth > 0);
     await p.waitForSelector('.hero-plant[data-drops="1"]');
@@ -77,8 +123,8 @@ async function run() {
     await p.waitForSelector('.hero-plant[data-drops="2"]');
     await p.click('#account');
     await p.getByText('Sign out').click();
-    await p.waitForSelector('.hero-plant[data-drops="1"]');
-    assert.equal(await p.locator('.photo-note').count(), 1);
+    await p.waitForSelector('.welcome');
+    assert.equal(await p.locator('.photo-note').count(), 0);
     await login(p, second, true);
     await p.getByText('Start fresh').click();
     await p.waitForSelector('.sync');
@@ -105,7 +151,7 @@ async function run() {
     await stale.waitForSelector('.photo-note img[src]');
     assert.equal(await stale.locator('.entry').count(), 2);
     console.log(
-      'Passed signup, private import, persistence, sign-out, account isolation, second device and cloud photo undo',
+      'Passed signup, signed-out route blocking, persistence, sign-out, account isolation, second device and cloud photo undo',
     );
   } finally {
     await browser.close();

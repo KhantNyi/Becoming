@@ -5,7 +5,7 @@ import { useBecoming } from '../state';
 import { Heading } from '../ui';
 import { History, Add } from '../trackers';
 import { Graph } from '../graph';
-import { PlantButton } from '../tree';
+import { PlantButton, GardenButton } from '../tree';
 export default function Progress() {
   const { db } = useBecoming(),
     router = useRouter();
@@ -16,6 +16,7 @@ export default function Progress() {
       <>
         {' '}
         <Heading title="Progress">
+          <GardenButton />
           <Add />
         </Heading>
         <PlantButton />
@@ -23,7 +24,9 @@ export default function Progress() {
     );
   return (
     <>
-      <Heading title="Progress" />
+      <Heading title="Progress">
+        <GardenButton />
+      </Heading>
       <select id="stats" aria-label="Tracker" value={t.id} onChange={(e) => choose(e.target.value)}>
         {db.trackers.map((a) => (
           <option key={a.id} value={a.id}>

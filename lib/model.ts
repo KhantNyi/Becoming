@@ -13,7 +13,7 @@ export type Tracker = {
   reminder: string;
   dismissed?: string;
 };
-export type Log = { id: string; tracker: string; day: string; at: number; memo: string };
+export type Log = { id: string; tracker: string; day: string; at: number; memo: string; cycle?: number };
 export type Memory = {
   id: string;
   day: string;
@@ -31,6 +31,7 @@ export type Data = {
   logs: Log[];
   notes: Memory[];
   water: string[];
+  garden: PlantRecord[];
   prefs: Preferences;
 };
 export interface Repository {
@@ -84,6 +85,7 @@ export function initial(): Data {
     logs: [],
     notes: [],
     water: [],
+    garden: [{ species: 'Monstera' }],
     prefs: { thought: true, notes: true, recent: true, motion: true },
   };
 }
@@ -97,7 +99,7 @@ export function createLog(db: Data, t: Tracker, when = new Date(), memo = '') {
   const key = day(when);
   if (t.paused || !Number.isFinite(+when) || key > day()) return;
   if (t.period === 'day' && t.target === 1 && count(db, t.id, key, key)) return;
-  const entry = { id: uid(), tracker: t.id, day: key, at: +when, memo };
+  const entry = { id: uid(), cycle: db.garden.length - 1, tracker: t.id, day: key, at: +when, memo };
   db.logs.unshift(entry);
   db.logs.sort((a, b) => b.at - a.at);
   return entry;
@@ -224,17 +226,64 @@ export function goalGrowth(db: Data, t: Tracker) {
     t.milestones ?? thresholds(t),
   );
 }
-export const plantSteps = [0, 1, 5, 15, 40, 100];
-export const plantNames = [
-  'Seedling',
-  'Fresh leaves',
-  'First split leaf',
-  'Young Monstera',
-  'New growth',
-  'Flourishing',
-];
+export const plantSteps = [0, 5, 30, 90, 180, 270];
+const oldSteps = [0, 1, 5, 15, 40, 100];
+export const plants = {
+  Monstera: [
+    'Seedling',
+    'Fresh leaves',
+    'First split leaf',
+    'Young Monstera',
+    'New growth',
+    'Flourishing',
+  ],
+  'Orange tree': [
+    'Citrus sprout',
+    'Sapling',
+    'First branches',
+    'Orange blossoms',
+    'First fruit',
+    'Full harvest',
+  ],
+  'Pink orchid': [
+    'First leaves',
+    'New leaves',
+    'Flower spike',
+    'First buds',
+    'First blossoms',
+    'Full bloom',
+  ],
+};
+export type Species = keyof typeof plants;
+type PlantRecord = { species: Species; carry?: number; completed?: string; previousStage?: number };
+
+// Retain every stage earned under the previous growth schedule.
+export function restoreGarden(db: Data): PlantRecord[] {
+  if (db.garden?.length) return db.garden;
+  return [
+    { species: 'Monstera', previousStage: growth(db.logs.length + db.water.length, oldSteps).stage },
+  ];
+}
 export function plantGrowth(db: Data) {
-  // The old daily watering ledger stays intact. Each saved log adds exactly one drop.
-  return growth(db.logs.length + db.water.length, plantSteps);
+  const index = db.garden.length - 1;
+  const current = db.garden[index];
+  const steps = current.previousStage
+    ? plantSteps.map((step, i) => (i <= current.previousStage! ? oldSteps[i] : step))
+    : plantSteps;
+  const logs = db.logs.filter((l) => (l.cycle ?? 0) === index);
+  const credits = index === 0 ? db.water.length : (current.carry ?? 0);
+  const result = growth(logs.length + credits, steps);
+  const target = steps[steps.length - 1];
+  return { ...result, target, mature: result.total >= target, species: current.species, logs, credits };
+}
+
+export function nextPlant(db: Data, species: Species): Data | undefined {
+  const { mature, total, target, species: active } = plantGrowth(db);
+  if (!mature || species === active) return;
+  const garden = db.garden.slice();
+  const index = garden.length - 1;
+  garden[index] = { ...garden[index], completed: garden[index].completed ?? day() };
+  garden.push({ species, carry: total - target });
+  return { ...db, garden };
 }
 export const logLabel = (n: number) => n + (n === 1 ? ' log' : ' logs');

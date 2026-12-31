@@ -1,5 +1,5 @@
 import { useBecoming } from './state';
-import { type Tracker, illustrations } from '../lib/model';
+import { type Tracker, type Species, illustrations } from '../lib/model';
 
 // Each goal occupies one row of four frames. Image positions are percentages
 // of the space remaining after a single frame, so they work at all sizes.
@@ -21,7 +21,23 @@ const sprites: [string, number][] = [
   ['craft', 1],
   ['extra', 2],
 ];
-export function Plant({ stage }: { stage: number }) {
+export function Plant({ stage, species = 'Monstera' }: { stage: number; species?: Species }) {
+  if (species !== 'Monstera') {
+    const row = (species === 'Pink orchid' ? 2 : 0) + Math.floor(stage / 3);
+    return (
+      <span
+        className="plant-art"
+        data-species={species}
+        data-stage={stage}
+        aria-hidden="true"
+        style={{
+          backgroundImage: 'url(/assets/growth/garden.webp)',
+          backgroundSize: '300% 400%',
+          backgroundPosition: (stage % 3) * 50 + '% ' + (row * 100) / 3 + '%',
+        }}
+      />
+    );
+  }
   // Tighter framing for the young plant. Keep each crown inside its own row.
   const width = [304, 364, 420, 452, 480, 506][stage];
   const x = [272, 763, 1260, 273, 766, 1276][stage] - width / 2;
@@ -29,6 +45,7 @@ export function Plant({ stage }: { stage: number }) {
   return (
     <span
       className="plant-art"
+      data-species={species}
       data-stage={stage}
       aria-hidden="true"
       style={{

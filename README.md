@@ -1,6 +1,6 @@
 # Becoming
 
-A responsive personal dashboard built with Next.js App Router, React and TypeScript. You can use it with a browser-local profile or sign in to a private Firebase account.
+A responsive personal dashboard built with Next.js App Router, React and TypeScript. Sign in with a Firebase email and password account to save goals, logs, notes and photos permanently. Guest mode runs a temporary demo in memory.
 
 ## Start locally
 
@@ -8,9 +8,15 @@ Use Node 24.12 or later in the Node 24 series. Run `npm ci` and `npm run dev`, t
 
 Keep the same browser profile and address as your previous installation. The local profile uses the existing `becoming` IndexedDB database. On first use it can also import the original `becoming.v1` local storage snapshot. Clearing site data removes your local history.
 
+## Guest mode
+
+Select **Try as guest** on the welcome screen. The sample dashboard starts at four drops, so one log triggers the first celebration. Use **Preview growth** to choose a species and a stage, play or replay the animation, stop one drop before a milestone, or explore the full garden. Selecting stage one lets you start at zero. Changing scenarios replaces the sample logs and plants, keeping your temporary notes and goal settings.
+
+Guest mode uses an in-memory repository. Exiting or refreshing clears all guest changes, including photo uploads. The browser theme preference is shared. Guests have no access to the previous device profile or any account records. Guest content never syncs to Firebase.
+
 ## Accounts and import
 
-Use the profile icon in the header to create an email and password account. **Copy device data** copies your current local goals, logs, preferences, notes and photos to that account once. **Start fresh** uses the default trackers and no history. Signing out reopens the separate local profile, which remains accessible to anyone using this browser profile. Signing in again opens the account data. Changes to one profile do not transfer to the other automatically.
+Sign in or select **Create an account**. On first sign-in, **Copy device data** imports a previous browser profile, including photos. **Start fresh** uses the default trackers and no history. The original device copy stays in the browser. After importing from a shared browser, clear that old site data if other users should not be able to import it. Use the profile icon to sign out and return to the sign-in screen.
 
 ## Using the dashboard
 
@@ -19,14 +25,16 @@ Use the profile icon in the header to create an email and password account. **Co
 - Select **Edit** to reorder trackers, hide sections, or disable animations. Choose **Add tracker** for a preset or a custom goal.
 - Weeks begin on Monday. Daily goals with a target of one accept a single log per local calendar day. Open-ended goals show a weekly count. There is no streak or missed-day penalty.
 - In-app reminders appear on Home after the chosen local time. They work while the page is open. Bookmark a thought to save it in Notes.
-- Each saved goal log waters one shared Monstera. Tap it on Home or Progress for the breakdown and to preview its six stages at 0, 1, 5, 15, 40 and 100 drops. Earlier manual waterings still count. Undoing or deleting logs also removes their drops. Rest days and pauses have no penalty.
+- Night mode follows the device setting until you use the moon or sun in the header. Your choice is saved in this browser.
+- Every goal log waters your current plant. Tap it for the breakdown and six growth stages at 0, 5, 30, 90, 180 and 270 drops. At three logs per day, full growth takes about 90 days. Each new stage opens a celebration with an undo option. Earlier manual waterings count. Previously mature Monsteras keep the original 100-drop threshold.
+- Open **Progress → My garden** to see mature plants and choose your next species. When you switch, the old plant stays in your garden and extra drops carry over. Editing older cycles cannot remove collected plants. Deleting current logs removes their drops. Pauses are free.
 - Each tracker has four illustrated milestones based on its schedule. For a weekly goal with a target of one, the stages are 0, 3, 8 and 12 logs. Changing the schedule after logging preserves the original thresholds. Tap any milestone to preview it without changing the log count. Custom trackers can use any of the sixteen illustrations.
 
 ## Firebase
 
-The [Becoming project](https://console.firebase.google.com/project/becoming-9f43c2/overview) uses Firebase Authentication with email and password, and the default Firestore database in Bangkok (`asia-southeast3`). This workspace's ignored `.env.local` contains the Firebase web app configuration. On another machine, copy `.env.example` to `.env.local`, fill in the four web SDK values from Firebase project settings, and restart or rebuild Next. Leave emulator mode off for production. Without the Firebase settings the app works locally. Never put admin credentials in browser variables.
+The [Becoming project](https://console.firebase.google.com/project/becoming-9f43c2/overview) uses Firebase Authentication with email and password, and the default Firestore database in Bangkok (`asia-southeast3`). This workspace's ignored `.env.local` contains the Firebase web app configuration. On another machine, copy `.env.example` to `.env.local`, fill in the four web SDK values from Firebase project settings, and restart or rebuild Next. Leave emulator mode off for production. If Firebase configuration is missing, only guest mode is available. Use the emulators for offline development. Never put admin credentials in browser variables.
 
-- The client uses the Firebase web SDK. Firestore rules restrict each signed-in user to their own documents under `users/{uid}`. The settings document stores tracker order, watering history, preferences and a revision counter. Trackers, logs and notes each have individual documents.
+- The client uses the Firebase web SDK. Firestore rules restrict each signed-in user to their own documents under `users/{uid}`. The settings document stores tracker order, watering history, garden, preferences and a revision counter. Trackers, logs and notes each have individual documents.
 - Account mode needs a connection. Reopen or reload to pick up other devices’ changes. Transactions reject stale updates so one session cannot silently overwrite a newer one. Refresh and retry on conflict.
 - The app reads the account’s full non-image history at startup. Photo data loads when needed. An initial import writes the non-image data in one transaction, subject to Firestore request limits. A failed import leaves the local profile intact.
 - Photos are split into 512 KiB documents under `users/{uid}/photos/{id}/chunks` to stay on the free plan. Interrupted uploads or failed cleanup can leave unreferenced chunks. A large image library can exhaust Firestore quotas. For a larger deployment, paginate history and move images to private object storage after deciding on billing.
@@ -34,7 +42,7 @@ The [Becoming project](https://console.firebase.google.com/project/becoming-9f43
 
 ## Checks
 
-Run `npm run typecheck` and `npm test`. With the local app running, `npm run test:browser` uses Playwright with installed Microsoft Edge in fresh contexts. Screenshots are written to `work/`.
+Run `npm run typecheck` and `npm test`. Browser tests use Playwright with installed Microsoft Edge and the local Firebase emulators. Screenshots are written to `work/`.
 
 To run the isolated account tests, install Java 21 or later, run `npm run emulators` and open a second PowerShell terminal. Run the following commands there.
 
@@ -43,10 +51,10 @@ $env:NEXT_PUBLIC_FIREBASE_EMULATORS='1'
 node node_modules/next/dist/bin/next dev --webpack -H 127.0.0.1 -p 4180
 ```
 
-Run `npm run test:firebase` in a third terminal. It checks for the emulator notice before entering synthetic test credentials. It exercises local import, sign-in, account isolation, cross-device loading, stale write protection, photo deletion and undo. Auth and Firestore run on loopback ports 9099 and 8187 under `demo-becoming`. Close the emulator terminal sessions when finished. Keep the emulator flag unset for normal builds.
+Run `npm run test:browser` and `npm run test:firebase` in a third terminal. It checks for the emulator notice before entering synthetic test credentials. It exercises local import, sign-in, account isolation, cross-device loading, stale write protection, photo deletion and undo. Auth and Firestore run on loopback ports 9099 and 8187 under `demo-becoming`. Close the emulator terminal sessions when finished. Keep the emulator flag unset for normal builds.
 
 ## Artwork
 
-The [goal and Monstera artwork](public/assets/growth) uses WebP sprite sheets. See [the illustration prompts](docs/Artwork.md).
+The [goal and garden artwork](public/assets/growth) uses WebP sprite sheets. See [the illustration prompts](docs/Artwork.md).
 
 The built-in image generation tool created [the clay illustrations](public/assets/clay.png) and [the miniature scenes](public/assets/scenes.png). See [the clay prompt](Becoming-Mockups/Quick-Log/Artwork.md) and [the miniature prompt](Becoming-Mockups/Quick-Log/Scenes.md). Inter is bundled with its [license](public/assets/Inter-license.txt).

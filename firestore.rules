@@ -1,7 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function owner(uid) { return request.auth != null && request.auth.uid == uid
+      && request.auth.token.firebase.sign_in_provider == 'password'; }
     match /users/{uid}/photos/{photo}/chunks/{chunk} {
       allow read, delete: if owner(uid);
       allow create, update: if owner(uid) && chunk.matches('[0-2][0-9]')

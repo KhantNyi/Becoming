@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { Data, Repository, Memory, Tracker } from '../lib/model';
-export type Session = { data: Data; repo: Repository; email?: string; uid?: string };
+export type Session = { data: Data; repo: Repository; email: string | null; uid: string | null };
 export type State = {
   db: Data;
   today: string;
@@ -8,7 +8,7 @@ export type State = {
   busy: boolean;
   watered?: string;
   activeGoal?: string;
-  email?: string;
+  email: string | null;
   save: (data: Data) => Promise<boolean>;
   note: (id: string, value: Memory | null, files?: Map<string, Blob>) => Promise<boolean>;
   log: (t: Tracker, at?: Date, memo?: string) => Promise<boolean>;

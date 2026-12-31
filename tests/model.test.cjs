@@ -75,11 +75,11 @@ test('one shared plant counts individual logs, old watering and backfills, never
   createLog(db, vitamins, noon('2020-02-02'));
   createLog(db, vitamins, noon('2020-02-02'));
   assert.equal(plantGrowth(db).total, 5);
-  assert.equal(plantGrowth(db).stage, 2);
+  assert.equal(plantGrowth(db).stage, 1);
   assert.equal(goalGrowth(db, walk).total, 2);
   db.logs.pop();
   assert.equal(plantGrowth(db).total, 4);
-  assert.equal(plantGrowth(db).stage, 1);
+  assert.equal(plantGrowth(db).stage, 0);
   assert.deepEqual(db.water, ['2021-04-07']);
 });
 test('per-goal milestones are independent of the calendar and support larger targets', () => {
@@ -93,10 +93,55 @@ test('per-goal milestones are independent of the calendar and support larger tar
     createLog(db, room, noon('2022-02-10'));
     assert.equal(goalGrowth(db, room).stage, i >= 12 ? 3 : i >= 8 ? 2 : i >= 3 ? 1 : 0);
   }
-  assert.equal(plantGrowth(db).stage, 5);
+  assert.equal(plantGrowth(db).stage, 3);
   assert.equal(plantGrowth(db).total, 120);
   assert.equal(goalGrowth(db, gym).stage, 0);
   room.milestones = thresholds(room);
   room.target = 60;
   assert.equal(goalGrowth(db, room).stage, 3);
+});
+
+test('three daily logs mature a plant on day 90, and extra drops carry to a new species', () => {
+  const { plantGrowth, nextPlant, plantSteps } = require('../lib/model.ts');
+  const db = initial();
+  for (let i = 0; i < 270; i++) {
+    assert.equal(plantGrowth(db).stage, plantSteps.filter((n) => n <= i).length - 1);
+    assert.equal(nextPlant(db, 'Pink orchid'), undefined);
+    createLog(db, db.trackers[2], noon(shift('2024-01-01', Math.floor(i / 3))));
+  }
+  assert.equal(plantGrowth(db).mature, true);
+  assert.equal(nextPlant(db, 'Monstera'), undefined);
+  createLog(db, db.trackers[2]);
+  const newer = nextPlant(db, 'Orange tree');
+  assert.equal(plantGrowth(newer).total, 1);
+  assert.equal(newer.garden[0].completed, day());
+  createLog(newer, newer.trackers[2], noon('2020-05-01'));
+  assert.equal(plantGrowth(newer).total, 2);
+  newer.logs.shift();
+  assert.equal(plantGrowth(newer).total, 2);
+  newer.logs.pop();
+  assert.equal(plantGrowth(newer).total, 1);
+  assert.equal(plantGrowth(newer).species, 'Orange tree');
+  assert.equal(db.garden.length, 1);
+});
+test('legacy profiles retain previously completed Monsteras', () => {
+  const { restoreGarden, plantGrowth, nextPlant } = require('../lib/model.ts');
+  const db = initial();
+  delete db.garden;
+  db.water = Array(100).fill('2024-01-01');
+  db.garden = restoreGarden(db);
+  assert.ok(plantGrowth(db).mature);
+  const next = nextPlant(db, 'Pink orchid');
+  assert.equal(plantGrowth(next).target, 270);
+  assert.equal(plantGrowth(next).total, 0);
+});
+
+test('a partially grown plant from the old dashboard keeps its earned leaves', () => {
+  const { restoreGarden, plantGrowth } = require('../lib/model.ts');
+  const db = initial();
+  delete db.garden;
+  db.water = Array(15).fill('2024-04-01');
+  db.garden = restoreGarden(db);
+  assert.equal(plantGrowth(db).stage, 3);
+  assert.equal(plantGrowth(db).target, 270);
 });

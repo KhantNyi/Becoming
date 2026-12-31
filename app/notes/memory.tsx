@@ -170,7 +170,7 @@ export function NoteEditor({ item }: { item?: Memory }) {
         />
       </label>
       <small>
-        Up to 8 photos · 15 MB each · {email ? 'Saved to your account' : 'Stored on this device'}
+        Up to 8 photos · 15 MB each · {email ? 'Saved to your account' : 'Cleared on exit or refresh'}
       </small>
       <p className="error" role="alert">
         {error}

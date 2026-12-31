@@ -1,0 +1,166 @@
+html[data-theme='night'] {
+  color-scheme: dark;
+  --ink: #f4f6f2;
+  --soft: #b5beba;
+  --blue: #e0e8e2;
+  --line: #38413f;
+  --hot: #ffa070;
+  --surface: #202625;
+  --control: #303836;
+  --field: #171d1c;
+  --green: #c3e5a5;
+  --dark: linear-gradient(150deg, #466442, #334f38);
+  --shadow: 0 2px 6px #0003, inset 0 1px 1px #ffffff12;
+  --lift: inset 0 1px 2px #ffffff47, inset 0 -2px 6px #10151114, 0 2px 3px #0002;
+  background: #141818;
+}
+[data-theme='night']
+  :is(.welcome-card, .panel, .sheet-head, dialog, nav, .tile, .sample, .note, .goal-feature) {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+[data-theme='night'] nav {
+  background: #202625ee;
+}
+[data-theme='night'] dialog::backdrop {
+  background: #060a0a96;
+}
+[data-theme='night']
+  :is(
+    .circle,
+    .secondary,
+    #account,
+    #custom,
+    .goal-log,
+    .tabs,
+    .attach,
+    .viewer img,
+    .cover,
+    .plant-stages button,
+    .bookmark
+  ) {
+  background: var(--control);
+  box-shadow: none;
+}
+[data-theme='night'] .hero,
+[data-theme='night'] .welcome-picture {
+  background:
+    radial-gradient(ellipse at 80% 88%, #495c3644, transparent 64%),
+    linear-gradient(130deg, #222827, #24342c);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+[data-theme='night'] .welcome {
+  background: radial-gradient(ellipse at 25% 50%, #24352a, transparent 58%);
+}
+[data-theme='night'] :is(.welcome-picture p, .drop-label, .plant-kicker, .complete small) {
+  color: var(--green);
+}
+[data-theme='night'] :is(.intro p, .sync) {
+  color: var(--soft);
+}
+[data-theme='night']
+  :is(
+    .tile.complete,
+    .plant-stages .reached,
+    .garden-current,
+    .shelf,
+    .seed-options button[aria-pressed='true']
+  ) {
+  background: #273a2b;
+  color: var(--green);
+  border-color: #48634d;
+}
+[data-theme='night'] .seed-options button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+[data-theme='night'] .plant-stages [aria-pressed='true'] {
+  background: var(--green);
+  color: #223123;
+}
+[data-theme='night'] :is(.hero-plant, .illustration, .plant-art) {
+  mix-blend-mode: normal;
+}
+[data-theme='night'] :is(.frame, .plant-art[data-species='Monstera'], .clay) {
+  filter: url(#paper);
+}
+[data-theme='night'] .bloom {
+  background: radial-gradient(closest-side, #53714277, transparent);
+}
+[data-theme='night'] .steps button[aria-pressed='true']:before {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--hot);
+}
+[data-theme='night']
+  :is(#stats, #search, input:not([type='checkbox'], [type='radio']), select, textarea, #quick) {
+  background: var(--field);
+  border-color: var(--line);
+}
+[data-theme='night'] #quick input {
+  background: none;
+}
+[data-theme='night'] ::placeholder {
+  color: #a9b1b0;
+}
+[data-theme='night'] input[type='checkbox'] {
+  background: #57605f;
+}
+[data-theme='night'] input[type='checkbox']:checked {
+  background: #669455;
+}
+[data-theme='night'] :is(.danger, .error) {
+  color: #ff9ca9;
+}
+[data-theme='night'] .danger {
+  background: #452832;
+}
+[data-theme='night'] :is(.reminder, #warning) {
+  background: #483b21;
+  color: #ffdfa4;
+}
+[data-theme='night'] :is(.link:hover, .muted:hover) {
+  color: var(--hot);
+}
+[data-theme='night'] #toast {
+  background: #303a38;
+  border: 1px solid #52605c;
+}
+[data-theme='night'] .log-toast .potted {
+  background: #222826;
+}
+[data-theme='night'] .day {
+  background: var(--control);
+}
+[data-theme='night'] :is(.day.hit, .choices label:has(:checked)) {
+  background: #65341f;
+  color: #ffe0cf;
+}
+[data-theme='night'] .day.multi {
+  background: #e89864;
+  color: #221703;
+}
+[data-theme='night'] .day[aria-pressed='true'] {
+  background: var(--green);
+  color: #233524;
+}
+
+[data-theme='night'] .plus:not(.done):before {
+  background: var(--control);
+  box-shadow: inset 0 0 0 1px #56625f;
+}
+
+/* The daytime cleaning flash also animates filter. Preserve transparency at night. */
+[data-theme='night'] .celebrating[data-icon='0'] .frame {
+  animation-name: clean-night;
+}
+@keyframes clean-night {
+  0%,
+  100% {
+    filter: url(#paper) brightness(1);
+  }
+  60% {
+    filter: url(#paper) brightness(1.18);
+  }
+}
