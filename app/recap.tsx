@@ -15,7 +15,7 @@ import { Icon } from './ui';
 import { Illustration } from './illustrations';
 import { NoteEditor, NoteCard } from './notes/memory';
 
-function Totals({ goals }: { goals: ReturnType<typeof highlights> }) {
+export function Totals({ goals }: { goals: ReturnType<typeof highlights> }) {
   const { db } = useBecoming();
   return (
     <div className="recap-totals">
@@ -33,7 +33,7 @@ function Totals({ goals }: { goals: ReturnType<typeof highlights> }) {
   );
 }
 
-function Memories({ notes }: { notes: Memory[] }) {
+export function Memories({ notes }: { notes: Memory[] }) {
   const [limit, show] = useState(4);
   return (
     <>

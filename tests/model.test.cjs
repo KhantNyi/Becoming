@@ -16,6 +16,12 @@ test('month calendar groups multiple logs by date and tracker, including leap da
   assert.equal(month.days[28].count, 2);
   assert.equal(month.total, 3);
   assert.equal(month.active, 2);
+  const all = calendar(db, null, '2024-02-29');
+  assert.equal(all.total, 4);
+  assert.equal(all.active, 2);
+  assert.equal(all.days[0].count, 2);
+  assert.equal(all.days[28].count, 2);
+  assert.equal(all.logs.every((log) => log.day.startsWith('2024-02')), true);
   assert.equal(monthStart('2024-01-20', -1), '2023-12-01');
 });
 

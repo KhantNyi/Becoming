@@ -6,6 +6,7 @@ import { useBecoming } from '../state';
 import { Heading } from '../ui';
 import { History, Add } from '../trackers';
 import { Weekly } from '../recap';
+import { ActivityCalendar } from './calendar';
 import { Graph } from '../graph';
 import { PlantButton, GardenButton } from '../tree';
 export default function Progress() {
@@ -23,6 +24,7 @@ export default function Progress() {
           <GardenButton />
           <Add />
         </Heading>
+        <ActivityCalendar />
         <Weekly />
         <PlantButton />
       </>
@@ -32,6 +34,7 @@ export default function Progress() {
       <Heading title="Progress">
         <GardenButton />
       </Heading>
+      <ActivityCalendar />
       <Weekly />
       <SessionStats />
       <select id="stats" aria-label="Tracker" value={t.id} onChange={(e) => choose(e.target.value)}>

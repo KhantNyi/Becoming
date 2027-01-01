@@ -1,0 +1,81 @@
+﻿.activity-month {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 32px;
+  margin-top: 16px;
+}
+.activity-month > div {
+  min-width: 0;
+}
+.activity-month .head {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.activity-month .row {
+  gap: 6px;
+}
+.activity-month .circle {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px;
+}
+.activity-month button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.activity-month .dates .day {
+  aspect-ratio: auto;
+  height: clamp(38px, 5vw, 54px);
+}
+.activity-month h3 {
+  margin: 0;
+  font-size: 22px;
+}
+.activity-detail {
+  border-left: 1px solid var(--line);
+  padding-left: 28px;
+}
+.activity-detail .recap-memories {
+  grid-template-columns: 1fr;
+}
+.activity-key,
+.activity-key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.activity-key {
+  margin-top: 16px;
+  justify-content: center;
+  gap: 18px;
+  font-size: 13px;
+}
+.activity-key .day {
+  width: 14px;
+  border-radius: 4px;
+}
+.memory-dot {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.day .memory-dot {
+  position: absolute;
+  bottom: 8%;
+}
+@media (max-width: 760px) {
+  .activity-month {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .activity-detail {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 16px 0 0;
+  }
+  .activity-month h2,
+  .activity-month h3 {
+    font-size: 19px;
+  }
+}

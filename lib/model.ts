@@ -220,15 +220,15 @@ export function monthStart(key: string, offset = 0) {
   d.setMonth(d.getMonth() + offset);
   return day(d);
 }
-export function calendar(db: Data, id: string, key: string) {
+export function calendar(db: Data, id: string | null, key: string) {
   const first = monthStart(key),
     end = monthStart(first, 1);
   const counts = new Map<string, number>();
-  let total = 0;
-  for (const log of db.logs) {
-    if (log.tracker !== id || log.day < first || log.day >= end) continue;
+  const logs = db.logs.filter(
+    (log) => (id === null || log.tracker === id) && log.day >= first && log.day < end,
+  );
+  for (const log of logs) {
     counts.set(log.day, (counts.get(log.day) || 0) + 1);
-    total++;
   }
   const days = [];
   for (let cursor = first; cursor < end; cursor = shift(cursor, 1)) {
@@ -236,7 +236,8 @@ export function calendar(db: Data, id: string, key: string) {
   }
   return {
     days,
-    total,
+    logs,
+    total: logs.length,
     active: counts.size,
     offset: (date(first).getDay() + 6) % 7,
   };
